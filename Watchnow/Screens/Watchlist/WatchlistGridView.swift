@@ -10,20 +10,16 @@ import Kingfisher
 
 /// Poster-wall presentation of the watchlist.
 ///
-/// The list view shows one title per screen-width row, which spends most
-/// of the screen on an overview snippet nobody re-reads for something they
+/// A row list shows one title per screen-width row, which spends most of
+/// the screen on an overview snippet nobody re-reads for something they
 /// already chose to save. A saved list is a collection, and a collection
 /// is recognised by its covers — three across puts a dozen titles in view
 /// at once and makes the screen look like a shelf rather than a queue.
-///
-/// The row view is still one tap away via the layout toggle, and it keeps
-/// the two things a grid can't do as well: swipe actions and
-/// drag-to-reorder.
 struct WatchlistGridView<Header: View>: View {
 
     let items: [Result]
     /// Resolves a title's folder for the corner badge. `nil` while a single
-    /// folder is selected, where every badge would say the same thing.
+    /// folder is the filter, where every badge would say the same thing.
     let folderProvider: ((Int) -> Folder?)?
     /// Resolves the service a title streams on, for the cover badge.
     ///
@@ -153,9 +149,16 @@ struct WatchlistGridView<Header: View>: View {
 // MARK: - WatchlistPosterCell
 
 /// One title in the poster wall: cover, name, and a compact meta line.
-private struct WatchlistPosterCell: View {
+///
+/// Also the cover on Browse's shelves, at a fixed width there, so a title
+/// looks, opens and long-presses the same way in every layout.
+struct WatchlistPosterCell: View {
 
     let result: Result
+    /// What the zoom into details is keyed on. The title's id on the wall,
+    /// where each title appears once; on Browse a title can sit on two
+    /// shelves, and the zoom has to come from the cover that was tapped.
+    var transitionID: AnyHashable? = nil
     let folder: Folder?
     let provider: SavedProvider?
     let isWatched: Bool
@@ -171,12 +174,16 @@ private struct WatchlistPosterCell: View {
 
     private let cornerRadius: CGFloat = AppRadius.card
 
+    private var zoomID: AnyHashable {
+        transitionID ?? AnyHashable(result.id ?? 0)
+    }
+
     var body: some View {
         NavigationLink {
             let model = ContentDetailsModel(screenType: result.inferredScreenType, result: result)
             let vm = ContentDetailsViewModel(model: model)
             ContentDetailsView(detailsViewModel: vm)
-                .navigationTransition(.zoom(sourceID: result.id ?? 0, in: namespace))
+                .navigationTransition(.zoom(sourceID: zoomID, in: namespace))
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 poster
@@ -186,10 +193,9 @@ private struct WatchlistPosterCell: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(PosterPressStyle(reduceMotion: reduceMotion))
-        .matchedTransitionSource(id: result.id ?? 0, in: namespace)
-        // A grid cell has no edges to swipe, so the row view's swipe
-        // actions move into a long-press menu here. Both routes end up in
-        // the same handlers the list uses.
+        .matchedTransitionSource(id: zoomID, in: namespace)
+        // A cover has no edges to swipe, so its actions live in a
+        // long-press menu: watched, folder, remove.
         .contextMenu {
             Button {
                 onToggleWatched()

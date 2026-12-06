@@ -11,17 +11,18 @@ import AlertToast
 
 /// User's saved titles.
 ///
-/// One axis of organisation: folders. Movies and TV series share a single
-/// collection — the row badge (list) or the type glyph (grid) tells them
-/// apart. Folders are the user's own collections ("Date Night",
-/// "Halloween", …) and are picked from the album-card row below the nav
-/// bar; creating, renaming and deleting them happens from that same row.
+/// Two ways to look at one list. The poster wall (Grid) is the default: the
+/// covers are the recognition cue, and three across shows a dozen at once.
+/// Browse lays the same titles out as shelves — what's on your services,
+/// what's coming, what was saved lately — for choosing rather than
+/// managing. Either way a long-press on a cover marks it watched, files it
+/// or removes it.
 ///
-/// Titles are presented as a poster wall by default, with the older row
-/// list one tap away in the toolbar. The grid is the better default for a
-/// collection you already chose — the covers are the recognition cue, and
-/// three across shows a dozen at once — while the list keeps the two
-/// affordances a grid can't carry: edge swipes and drag-to-reorder.
+/// Steered the way the system apps are: the title is a menu of folders, as
+/// in Notes and Files; one toolbar menu holds layout, order and filter, as
+/// in Photos; and a row of service pills sits above the content. Services
+/// and folders are kept apart on purpose — one is where a title streams,
+/// the other is how the user chose to group it.
 struct WatchlistView: View {
 
     @ObservedObject var watchlistViewModel: WatchlistViewModel
@@ -29,38 +30,54 @@ struct WatchlistView: View {
     /// by `ContentView`, which owns the tab selection — an empty state whose
     /// only advice is "go and find something" is where a first session ends.
     var onBrowse: (() -> Void)?
-    /// Observed here so the album row + filtered content refresh when
-    /// folders are created/renamed/deleted or items move between them.
+    /// Observed here so the folder menu and the filtered content refresh
+    /// when folders are created/renamed/deleted or items move between them.
     @ObservedObject private var folderStore = FolderManager.shared
-    /// The folder whose name is currently being edited in place, if any.
-    /// Doubles as the flag for the icon strip below the row.
-    @State private var editingFolderID: UUID?
-    /// Working copy of the name while it's being typed. Committed on
-    /// return; the folder itself already exists either way.
-    @State private var draftName = ""
     @State private var moveTarget: Result?
+    /// The folder being named, new or existing. Drives the name prompt.
+    @State private var folderPrompt: FolderPrompt?
+    /// Working copy of the name while it's being typed.
+    @State private var draftName = ""
     @Namespace private var navigationNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Survives relaunch: someone who prefers rows shouldn't have to say
     /// so every time they open the tab.
     @AppStorage("watchlistLayout") private var layoutRaw = WatchlistModel.Layout.grid.rawValue
+    /// Kept for the same reason. The filters themselves are not: a list
+    /// still narrowed to yesterday's mood reads as titles gone missing,
+    /// while an order is a standing preference.
+    @AppStorage("watchlistSort") private var sortRaw = WatchlistSortOption.recentlyAdded.rawValue
 
     private var layout: WatchlistModel.Layout {
         WatchlistModel.Layout(rawValue: layoutRaw) ?? .grid
     }
 
+    private var sort: WatchlistSortOption {
+        WatchlistSortOption(rawValue: sortRaw) ?? .recentlyAdded
+    }
+
     var body: some View {
+        let content = watchlistViewModel.content(sort: sort, layout: layout)
+
         VStack(spacing: 0) {
-            content
+            main(content)
             WatchlistSyncFooter()
         }
         .background(Color(.background))
+        .navigationTitle(title(for: content.filter))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarTitleMenu {
+            WatchlistFolderMenu(folders: folderStore.folders,
+                                selected: content.filter.folder,
+                                actions: folderActions)
+        }
         .toolbar {
             if !isGlobalEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    layoutMenu
+                    WatchlistOptionsMenu(layout: layoutSelection,
+                                         sort: sortSelection,
+                                         show: showSelection(content.filter.show))
                 }
             }
         }
@@ -74,11 +91,6 @@ struct WatchlistView: View {
                        type: .error(.red),
                        title: String(localized: "Removed from Watchlist"))
         }
-        .toast(isPresenting: $watchlistViewModel.showAddedAlert) {
-            AlertToast(displayMode: .alert,
-                       type: .complete(.green),
-                       title: String(localized: "Added to Watchlist"))
-        }
         .confirmationDialog("Move to folder",
                             isPresented: Binding(
                                 get: { moveTarget != nil },
@@ -87,40 +99,33 @@ struct WatchlistView: View {
                             titleVisibility: .visible) {
             moveDialogButtons
         }
-    }
-
-    // MARK: - Layout menu
-
-    /// View-options menu, the way Files and Photos do it.
-    ///
-    /// This replaced a hand-built two-segment capsule. That control was
-    /// fine in isolation but wrong in a toolbar: it drew its own fill and
-    /// its own selected pill, so on iOS 26 it sat *inside* the system's
-    /// Liquid Glass bar as a second, flat, differently-shaded surface. A
-    /// plain `Menu` inherits whatever the platform gives toolbar items —
-    /// glass and its morph on 26, a standard bordered button before that —
-    /// and an inline `Picker` renders the two options with a system
-    /// checkmark, so the current mode is stated rather than implied by
-    /// which half is tinted.
-    private var layoutMenu: some View {
-        Menu {
-            Picker("Layout", selection: layoutSelection) {
-                ForEach(WatchlistModel.Layout.allCases) { option in
-                    Label(option.title, systemImage: option.symbol)
-                        .tag(option)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Image(systemName: layout.symbol)
+        .alert(folderPrompt?.title ?? "",
+               isPresented: Binding(
+                   get: { folderPrompt != nil },
+                   set: { if !$0 { folderPrompt = nil } }
+               ),
+               presenting: folderPrompt) { prompt in
+            TextField(String(localized: "Name"), text: $draftName)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+            Button(prompt.confirmTitle) { commit(prompt) }
+            Button("Cancel", role: .cancel) { }
         }
-        .accessibilityLabel("View options")
-        .accessibilityValue(layout.title)
     }
 
-    /// Bridges the menu's `Picker` to the persisted raw value, animating
-    /// the swap on the way through so the grid/list cross-fade still runs
-    /// when the change originates from a menu rather than a button.
+    // MARK: - Title and toolbar
+
+    /// The folder on screen names the screen, as a folder does in Notes;
+    /// with none picked it's the watchlist.
+    private func title(for filter: WatchlistFilter) -> String {
+        guard let id = filter.folder,
+              let folder = folderStore.folders.first(where: { $0.id == id })
+        else { return String(localized: "Watchlist") }
+        return folder.name
+    }
+
+    /// Bridges the menu's layout palette to the persisted raw value,
+    /// animating the swap so the cross-fade between layouts runs.
     private var layoutSelection: Binding<WatchlistModel.Layout> {
         Binding(
             get: { layout },
@@ -133,165 +138,131 @@ struct WatchlistView: View {
         )
     }
 
-    // MARK: - Folder albums
-
-    /// Album-card folder picker. Pinned above the content rather than
-    /// scrolling with it: folders are the primary way this screen is
-    /// navigated, and a filter you have to scroll back up to reach stops
-    /// getting used.
-    private var folderAlbums: some View {
-        FolderAlbumRow(
-            folders: folderStore.folders,
-            allItems: watchlistViewModel.savedAll,
-            posters: { watchlistViewModel.items(in: $0) },
-            selected: watchlistViewModel.selectedFilter,
-            onSelect: { selectFolder($0) },
-            onRename: { beginEditing($0) },
-            onDelete: { deleteFolder($0) },
-            onNewFolder: { createAndEditFolder() },
-            editingFolderID: editingFolderID,
-            draftName: $draftName,
-            onCommitName: { commitName() },
-            onPickSymbol: { pickSymbol($0) },
-            onDeleteEditing: { deleteEditingFolder() }
+    private var sortSelection: Binding<WatchlistSortOption> {
+        Binding(
+            get: { sort },
+            set: { newValue in
+                guard newValue != sort else { return }
+                withAnimation(reduceMotion ? nil : AppMotion.springSoft) {
+                    sortRaw = newValue.rawValue
+                }
+            }
         )
-        .background(Color(.background))
     }
 
-    /// Picking a folder while another one's name is being typed commits
-    /// that name first.
-    ///
-    /// A SwiftUI `Button` doesn't take keyboard focus, so tapping a
-    /// neighbouring card left the field open and the rename uncommitted —
-    /// the shelf ended up with a selected folder *and* a stray text field
-    /// on a different card. Tapping elsewhere is how you finish naming
-    /// something everywhere else, so it has to finish it here.
-    private func selectFolder(_ filter: WatchlistModel.FolderFilter) {
-        if editingFolderID != nil { commitName() }
-        setFilter(filter)
+    private func showSelection(_ current: WatchlistShowFilter) -> Binding<WatchlistShowFilter> {
+        Binding(
+            get: { current },
+            set: { newValue in updateFilter { watchlistViewModel.setShow(newValue) } }
+        )
     }
 
-    private func setFilter(_ filter: WatchlistModel.FolderFilter) {
-        // Springy now that the wall re-sorts rather than cross-fades.
-        //
-        // This was deliberately flat — a spring on a cross-fading wall of
-        // posters reads as a wobble, because every cover is moving opacity at
-        // once and none of them are going anywhere. Now that covers shared
-        // between two folders slide to new positions instead, the motion has
-        // real direction and a spring is what makes it feel like the shelf
-        // re-sorting rather than the screen reloading.
-        withAnimation(reduceMotion ? nil : AppMotion.springSoft) {
-            watchlistViewModel.setFilter(filter)
+    // MARK: - Provider bar
+
+    /// The service pills, riding along as the first thing inside whichever
+    /// scroll view is on screen rather than pinned above it. A pinned header
+    /// that collapsed on scroll relaid out the whole grid mid-gesture and fed
+    /// back into the offset that triggered it; one that simply scrolls away
+    /// has nothing to coordinate.
+    @ViewBuilder
+    private func providerBar(_ content: WatchlistContent) -> some View {
+        if !content.providers.isEmpty {
+            WatchlistProviderFilterBar(providers: content.providers,
+                                       selected: content.filter.provider,
+                                       onSelect: { id in
+                                           updateFilter { watchlistViewModel.selectProvider(id) }
+                                       })
+                .padding(.bottom, 6)
+                .background(Color(.background))
         }
+    }
+
+    /// Every filter change goes through here, so the wall re-sorts the same
+    /// way whichever control caused it: covers shared between the before
+    /// and after slide to their new places, the rest fade in and out.
+    private func updateFilter(_ change: () -> Void) {
+        withAnimation(reduceMotion ? nil : AppMotion.springSoft) {
+            change()
+        }
+    }
+
+    private var folderActions: WatchlistFolderMenu.Actions {
+        WatchlistFolderMenu.Actions(
+            select: { id in updateFilter { watchlistViewModel.selectFolder(id) } },
+            create: { promptForNewFolder() },
+            rename: { promptForRename($0) },
+            setSymbol: { folder, symbol in folderStore.updateSymbol(id: folder.id, to: symbol) },
+            delete: { deleteFolder($0) }
+        )
     }
 
     // MARK: - Content dispatch
 
     @ViewBuilder
-    private var content: some View {
+    private func main(_ content: WatchlistContent) -> some View {
         Group {
             if isGlobalEmpty {
                 globalEmptyState
             } else {
-                // One path whether the active folder has titles or not. An
-                // earlier version pinned the picker above a standalone
-                // empty state and put it inside the scroll view otherwise,
-                // so moving between an empty folder and a full one
-                // physically relocated the row and the whole screen lurched.
-                savedItems(filteredItems)
+                // One path whether the filter leaves anything or not, so
+                // moving between an empty result and a full one never
+                // relocates the header and makes the screen lurch.
+                savedItems(content)
             }
         }
-        // Cross-dissolve between the two presentations. A
-        // `matchedGeometryEffect` morph was tempting, but `List` virtualises
-        // its rows and a lazy grid virtualises its cells, so the two never
-        // agree on which views exist at the moment of the swap — the same
-        // reason Files and Photos cross-fade this transition rather than
-        // morphing it.
+        // Cross-dissolve between the presentations. A
+        // `matchedGeometryEffect` morph was tempting, but the lazy grid and
+        // the shelves each virtualise their cells, so they never agree on
+        // which views exist at the moment of the swap — the same reason
+        // Files and Photos cross-fade this transition rather than morphing
+        // it.
         .animation(reduceMotion ? nil : .easeInOut(duration: AppMotion.standard), value: layout)
     }
 
-    /// The saved titles, with the folder picker riding along as the first
-    /// thing inside whichever scroll view is on screen.
-    ///
-    /// It used to be pinned above the scroll view and collapse its own
-    /// layout height on scroll. That was wrong twice over: every toggle
-    /// relaid out the entire grid mid-gesture, and re-expanding it shrank
-    /// the scroll view, which could nudge the content offset back into the
-    /// very gesture that triggered the collapse — a feedback loop that read
-    /// as stutter and jumping content. Letting the row scroll with the
-    /// content removes the coupling completely: no height animation, no
-    /// relayout, no offset to observe.
     @ViewBuilder
-    private func savedItems(_ items: [Result]) -> some View {
+    private func savedItems(_ content: WatchlistContent) -> some View {
         switch layout {
         case .grid:
-            WatchlistGridView(items: items,
-                              folderProvider: folderBadgeProvider,
+            WatchlistGridView(items: content.items,
+                              folderProvider: folderBadgeProvider(content.filter),
                               streamingProvider: streamingBadgeProvider,
                               onMoveToFolder: { moveTarget = $0 },
                               onRemove: { removeFromGrid($0) },
                               watchedIDs: watchlistViewModel.watchedIDs,
                               onToggleWatched: { toggleWatched($0) },
                               namespace: navigationNamespace,
-                              contentID: watchlistViewModel.selectedFilter,
-                              emptyState: AnyView(folderEmptyState)) {
-                scrollingAlbums
+                              contentID: content.filter,
+                              emptyState: AnyView(filteredEmptyState(content.emptyReason))) {
+                providerBar(content)
             }
-            .transition(folderChange)
-        case .list:
-            watchlistListView(items: items)
-                .transition(folderChange)
+            .transition(layoutChange)
+        case .browse:
+            WatchlistBrowseView(sections: content.sections,
+                                folderProvider: folderBadgeProvider(content.filter),
+                                streamingProvider: streamingBadgeProvider,
+                                watchedIDs: watchlistViewModel.watchedIDs,
+                                onMoveToFolder: { moveTarget = $0 },
+                                onRemove: { removeFromGrid($0) },
+                                onToggleWatched: { toggleWatched($0) },
+                                namespace: navigationNamespace,
+                                contentID: content.filter,
+                                emptyState: AnyView(filteredEmptyState(content.emptyReason))) {
+                providerBar(content)
+            }
+            .transition(layoutChange)
         }
     }
 
-    /// The folder row with its scroll choreography attached. Grid only —
-    /// see the note in `watchlistListView` for why the list uses the plain
-    /// row instead.
-    ///
-    /// Both effects are transform-only — `scrollTransition` and
-    /// `visualEffect` run during drawing and never write state, so a scroll
-    /// costs no view updates and no offscreen passes. The previous version derived the same
-    /// look from an `onScrollGeometryChange` handler writing `@State` on
-    /// every frame, which re-rendered this whole screen (grid included)
-    /// sixty times a second.
-    @ViewBuilder
-    private var scrollingAlbums: some View {
-        if reduceMotion {
-            folderAlbums
-        } else {
-            folderAlbums
-                // Recedes as it leaves the top of the scroll view rather
-                // than sliding flatly off. `bottomTrailing: .identity`
-                // because this only ever exits upward — without it the row
-                // renders mid-transition while sitting at rest.
-                .scrollTransition(topLeading: .interactive,
-                                  bottomTrailing: .identity,
-                                  axis: .vertical) { view, phase in
-                    // Opacity and scale only. A `.blur` here read well but
-                    // put the row — album cards, each fanning three posters
-                    // — through an offscreen render pass on every frame of
-                    // every scroll, for an effect the fade and the scale
-                    // already carry between them.
-                    view
-                        .opacity(1 + phase.value)
-                        .scaleEffect(1 + phase.value * 0.14, anchor: .top)
-                }
-                // Stretches when the collection is dragged past the top.
-                // Reads its own position rather than a published offset, so
-                // the rubber band costs one transform and nothing else.
-                .visualEffect { view, proxy in
-                    let overscroll = max(0, proxy.frame(in: .scrollView).minY)
-                    return view.scaleEffect(1 + min(overscroll, 140) / 1000,
-                                            anchor: .top)
-                }
+    /// Removal from a cover's long-press menu: the title collapses out of
+    /// the wall or shelf, and the phone confirms it.
+    private func removeFromGrid(_ result: Result) {
+        withAnimation(reduceMotion ? nil
+                                   : .spring(response: 0.35, dampingFraction: 0.85)) {
+            watchlistViewModel.remove(result)
         }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    /// Grid-side removal. Wraps the view model call the way
-    /// `GenericListView`'s trailing swipe does, so a title deleted from the
-    /// poster wall collapses out of the grid and buzzes exactly like one
-    /// deleted from the row list — the two routes shouldn't feel like
-    /// different features.
     private func toggleWatched(_ result: Result) {
         guard let id = result.id else { return }
         var nowWatched = false
@@ -303,93 +274,31 @@ struct WatchlistView: View {
         if nowWatched { ReviewRequestManager.requestReview(for: .markedWatched) }
     }
 
-    private func removeFromGrid(_ result: Result) {
-        withAnimation(reduceMotion ? nil
-                                   : .spring(response: 0.35, dampingFraction: 0.85)) {
-            watchlistViewModel.remove(result)
-        }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-    }
-
-    /// Keying the content on the active filter makes a folder change a
-    /// single content swap instead of dozens of individual cell insertions
-    /// and removals animating past each other. It also puts the new folder
-    /// at the top, which is where you want to be when you've just switched
-    /// to it.
-    private var folderChange: AnyTransition {
+    private var layoutChange: AnyTransition {
         reduceMotion
             ? .opacity
             : .opacity.combined(with: .offset(y: 10))
     }
 
-    /// Returns a per-item folder lookup only when the user is viewing
-    /// the "All" set. Inside a specific folder every badge would be
-    /// identical, which adds visual noise without conveying anything.
-    private var folderBadgeProvider: ((Int) -> Folder?)? {
-        guard watchlistViewModel.selectedFilter == .all else { return nil }
+    /// Returns a per-item folder lookup unless a folder is the filter —
+    /// inside one folder every badge would be identical, which adds noise
+    /// without conveying anything.
+    private func folderBadgeProvider(_ filter: WatchlistFilter) -> ((Int) -> Folder?)? {
+        guard filter.folder == nil else { return nil }
+        let membership = folderStore.membership
+        let folders = folderStore.folders
         return { resultID in
-            guard let folderID = folderStore.folderID(for: resultID) else { return nil }
-            return folderStore.folders.first(where: { $0.id == folderID })
+            guard let folderID = membership[String(resultID)] else { return nil }
+            return folders.first(where: { $0.id == folderID })
         }
     }
 
-    /// One decode of the provider table per render, closed over for every
-    /// cover in the wall. `WatchlistManager.providers` is a `@UserDefault`, so
-    /// the alternative is a full `JSONDecoder` pass per cell.
+    /// The service table as the view model last read it, closed over for
+    /// every cover. `WatchlistManager.providers` is a `@UserDefault`, so
+    /// reading it per cell would be a full `JSONDecoder` pass per cover.
     private var streamingBadgeProvider: (Int) -> SavedProvider? {
-        let table = WatchlistManager.providers
+        let table = watchlistViewModel.providerTable
         return { table[String($0)] }
-    }
-
-    private func watchlistListView(items: [Result]) -> some View {
-        // `.onMove` on the inner ForEach gives long-press-to-drag in iOS
-        // 16+ without requiring `editMode = .active`, which would also
-        // turn on delete circles + intercept NavigationLink taps.
-        List {
-            // Plain row, not `scrollingAlbums`. A `List` treats its first
-            // row as already sitting on the leading edge of the scroll
-            // region, so `scrollTransition(topLeading: .interactive)`
-            // reports a fully-transitioned phase at rest — the row kept its
-            // height but rendered at opacity 0, which read as the folders
-            // having disappeared from list mode entirely. The row still
-            // scrolls away with the content here, which was the point; it
-            // just doesn't get the fade on the way out.
-            folderAlbums
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-
-            if items.isEmpty {
-                folderEmptyState
-                    .padding(.top, 40)
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .id(watchlistViewModel.selectedFilter)
-                    .transition(folderChange)
-            }
-
-            GenericListView(results: .constant(items),
-                            viewModel: watchlistViewModel,
-                            namespace: navigationNamespace,
-                            onMoveToFolder: { moveTarget = $0 },
-                            onReorder: { source, destination in
-                                watchlistViewModel.reorder(displayed: items,
-                                                           from: source,
-                                                           to: destination)
-                            },
-                            folderProvider: folderBadgeProvider)
-
-            if !items.isEmpty {
-                // A simple banner block at the foot of the list — same
-                // treatment as the bottom of the home/details scroll pages.
-                InlineBannerSection()
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            }
-        }
-        .listStyle(.plain)
     }
 
     // MARK: - Move dialog
@@ -421,7 +330,7 @@ struct WatchlistView: View {
                 // "move this somewhere new" is one intention, and dropping
                 // the title on the way to the name prompt left the user with
                 // an empty folder and their title still unfiled.
-                createAndEditFolder(filing: id)
+                promptForNewFolder(filing: id)
             }
 
             Button("Cancel", role: .cancel) {
@@ -430,88 +339,79 @@ struct WatchlistView: View {
         }
     }
 
-    // MARK: - In-place folder editing
+    // MARK: - Folder naming
 
-    /// Creates the folder immediately, then drops its label into an inline
-    /// text field.
-    ///
-    /// There's no create *form* any more. A modal asking for a name and an
-    /// icon before the folder exists is a gate in front of a two-field
-    /// decision; making the folder first and letting it be edited on the
-    /// shelf is the Finder model, and it means the thing you're naming is
-    /// visible while you name it. A folder left untouched is just an empty
-    /// "New Folder" — one long-press from gone.
-    /// `filing` is the id of a title to drop straight into the new folder —
-    /// set when this is reached from a row's "Move to Folder → New folder…",
-    /// where creating the folder is only half of what the user asked for.
-    private func createAndEditFolder(filing resultID: Int? = nil) {
-        let store = watchlistViewModel.folderStore
-        let created = store.createFolder(name: String(localized: "New Folder", comment: "Default name for a folder the user just created"),
-                                         symbol: Folder.defaultSymbol)
-        if let resultID {
-            store.assign(resultID: resultID, to: created.id)
+    /// What the name prompt is for.
+    private enum FolderPrompt {
+        /// A new folder, optionally with a title to file straight into it —
+        /// set when this is reached from a cover's "Move to Folder → New
+        /// folder…", where creating the folder is only half of what the
+        /// user asked for.
+        case create(filing: Int?)
+        case rename(Folder)
+
+        var title: String {
+            switch self {
+            case .create: return String(localized: "New Folder", comment: "Default name for a folder the user just created")
+            case .rename: return String(localized: "Rename Folder", comment: "Title of the prompt that renames a watchlist folder")
+            }
         }
-        setFilter(.folder(created.id))
-        beginEditing(created, startEmpty: true)
-    }
 
-    /// `startEmpty` clears the field for a folder that was just made, so
-    /// the first keystroke replaces the placeholder name instead of
-    /// appending to it — the same thing Finder does by pre-selecting the
-    /// text. Renaming an existing folder pre-fills, because there you're
-    /// usually adjusting a name rather than replacing it.
-    private func beginEditing(_ folder: Folder, startEmpty: Bool = false) {
-        draftName = startEmpty ? "" : folder.name
-        withAnimation(reduceMotion ? nil
-                                   : .spring(response: 0.34, dampingFraction: 0.84)) {
-            editingFolderID = folder.id
+        var confirmTitle: String {
+            switch self {
+            case .create: return String(localized: "Create", comment: "Button: creates the watchlist folder being named")
+            case .rename: return String(localized: "Save", comment: "Button: saves a watchlist folder's new name")
+            }
         }
     }
 
-    /// Commits the typed name. An empty field leaves the previous name
-    /// standing rather than creating a nameless folder — the card has to
-    /// say something.
-    private func commitName() {
-        guard let id = editingFolderID else { return }
+    /// A new folder starts with an empty field, so the first keystroke is
+    /// the name rather than an edit of a placeholder.
+    private func promptForNewFolder(filing resultID: Int? = nil) {
+        draftName = ""
+        folderPrompt = .create(filing: resultID)
+    }
+
+    /// Renaming pre-fills, because there you're usually adjusting a name
+    /// rather than replacing it.
+    private func promptForRename(_ folder: Folder) {
+        draftName = folder.name
+        folderPrompt = .rename(folder)
+    }
+
+    /// An empty field never makes a nameless folder: a new one falls back to
+    /// "New Folder", a rename leaves the old name standing.
+    private func commit(_ prompt: FolderPrompt) {
         let trimmed = draftName.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty {
-            watchlistViewModel.folderStore.renameFolder(id: id, to: trimmed)
-        }
-        withAnimation(reduceMotion ? nil
-                                   : .spring(response: 0.34, dampingFraction: 0.84)) {
-            editingFolderID = nil
-        }
-    }
-
-    /// Applied straight away — the card updates under the user's finger,
-    /// which is the point of picking it on the shelf rather than in a form.
-    private func pickSymbol(_ symbol: String) {
-        guard let id = editingFolderID else { return }
-        watchlistViewModel.folderStore.updateSymbol(id: id, to: symbol)
-    }
-
-    /// Discards the folder currently being edited.
-    ///
-    /// Creating a folder now makes it immediately, which means changing
-    /// your mind has to be just as immediate — otherwise the only way out
-    /// of a folder you didn't want was to name it, commit it, then hunt for
-    /// the long-press menu. No confirmation: deleting a folder only unfiles
-    /// its titles, it never removes anything from the watchlist.
-    private func deleteEditingFolder() {
-        guard let id = editingFolderID,
-              let folder = folderStore.folders.first(where: { $0.id == id })
-        else { return }
-
-        withAnimation(reduceMotion ? nil : .easeOut(duration: AppMotion.standard)) {
-            editingFolderID = nil
-            deleteFolder(folder)
+        switch prompt {
+        case .create(let resultID):
+            let created = folderStore.createFolder(
+                name: trimmed.isEmpty
+                    ? String(localized: "New Folder", comment: "Default name for a folder the user just created")
+                    : trimmed,
+                symbol: Folder.defaultSymbol)
+            if let resultID {
+                folderStore.assign(resultID: resultID, to: created.id)
+            }
+            // Shows the folder that was just made — with the title in it
+            // when one was being filed, or the "how to add to it" hint when
+            // it's new and empty.
+            updateFilter { watchlistViewModel.selectFolder(created.id) }
+        case .rename(let folder):
+            if !trimmed.isEmpty {
+                folderStore.renameFolder(id: folder.id, to: trimmed)
+            }
         }
     }
 
+    /// No confirmation: deleting a folder only unfiles its titles, it never
+    /// removes anything from the watchlist.
     private func deleteFolder(_ folder: Folder) {
-        folderStore.deleteFolder(id: folder.id)
-        if watchlistViewModel.selectedFilter == .folder(folder.id) {
-            setFilter(.all)
+        updateFilter {
+            folderStore.deleteFolder(id: folder.id)
+            if watchlistViewModel.filter.folder == folder.id {
+                watchlistViewModel.selectFolder(nil)
+            }
         }
     }
 
@@ -534,39 +434,58 @@ struct WatchlistView: View {
         }
     }
 
-    /// Empty state for an active folder filter — the collection is
-    /// non-empty overall, just empty inside the selected folder.
+    /// The list isn't empty; the choices just leave nothing. A folder with
+    /// nothing in it says how to file something there; anything else offers
+    /// the way back to everything.
     @ViewBuilder
-    private var folderEmptyState: some View {
+    private func filteredEmptyState(_ reason: WatchlistContent.EmptyReason?) -> some View {
+        switch reason {
+        case .emptyFolder(let folder):
+            folderEmptyState(folder)
+        case .noMatches, .none:
+            noMatchesState
+        }
+    }
+
+    /// A folder with nothing filed in it at all.
+    private func folderEmptyState(_ folder: Folder) -> some View {
         ContentUnavailableView {
             themedLabel(title: String(localized: "Folder is empty"),
-                        systemImage: folderEmptyIcon,
+                        systemImage: folder.symbol,
                         tint: .accentColor)
         } description: {
             Text(folderEmptyHint)
         } actions: {
-            Button("Show all") { setFilter(.all) }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .tint(.accentColor)
+            Button("Show all") {
+                updateFilter { watchlistViewModel.selectFolder(nil) }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .tint(.accentColor)
         }
     }
 
-    /// The route into a folder differs by layout — swipe in the list,
-    /// long-press in the grid — so the hint has to say the right one or it
-    /// sends the user looking for a gesture that isn't there.
+    /// Names the gesture exactly, so the user isn't left looking for a way
+    /// in that isn't there.
     private var folderEmptyHint: String {
-        switch layout {
-        case .grid: return String(localized: "Press and hold any saved poster, then tap Move to Folder.", comment: "Empty folder hint. 'Move to Folder' is the menu action's label: use the same wording.")
-        case .list: return String(localized: "Swipe a saved title and tap Move to file it here.", comment: "Empty folder hint. 'Move' is the swipe action's label: use the same wording.")
-        }
+        String(localized: "Press and hold any saved poster, then tap Move to Folder.", comment: "Empty folder hint. 'Move to Folder' is the menu action's label: use the same wording.")
     }
 
-    private var folderEmptyIcon: String {
-        guard case let .folder(id) = watchlistViewModel.selectedFilter,
-              let folder = watchlistViewModel.folderStore.folders.first(where: { $0.id == id })
-        else { return "folder" }
-        return folder.symbol
+    private var noMatchesState: some View {
+        ContentUnavailableView {
+            themedLabel(title: String(localized: "No Matches", comment: "Watchlist empty state title: the filters leave no titles"),
+                        systemImage: "line.3.horizontal.decrease.circle",
+                        tint: .accentColor)
+        } description: {
+            Text("No titles match these filters.", comment: "Watchlist empty state: the filters leave no titles")
+        } actions: {
+            Button("Show All") {
+                updateFilter { watchlistViewModel.clearFilters() }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .tint(.accentColor)
+        }
     }
 
     private func themedLabel(title: String,
@@ -582,10 +501,6 @@ struct WatchlistView: View {
     }
 
     // MARK: - Data shaping
-
-    private var filteredItems: [Result] {
-        watchlistViewModel.applyFolderFilter(watchlistViewModel.savedAll)
-    }
 
     private var isGlobalEmpty: Bool {
         watchlistViewModel.savedAll.isEmpty

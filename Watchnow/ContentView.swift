@@ -264,7 +264,8 @@ extension ContentView {
                 // Re-run only for its own changes — see `WatchlistView: Equatable`.
                 .equatable()
                 .background(Color(.background))
-                .navigationTitle("Watchlist")
+                // No title here: the watchlist names itself — "Watchlist",
+                // or the folder on screen — and hangs its folder menu on it.
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

@@ -177,7 +177,11 @@
 		FE2A0B01000000000000FB01 /* SearchStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2A0B01000000000000FA01 /* SearchStartView.swift */; };
 		FE2A0B02000000000000FB02 /* SearchDiscoveryServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2A0B02000000000000FA02 /* SearchDiscoveryServiceProtocol.swift */; };
 		FE3B0C01000000000000FB01 /* WatchlistGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C01000000000000FA01 /* WatchlistGridView.swift */; };
-		FE3B0C02000000000000FB02 /* FolderAlbumRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C02000000000000FA02 /* FolderAlbumRow.swift */; };
+		FE3B0C03000000000000FB03 /* WatchlistFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C03000000000000FA03 /* WatchlistFilter.swift */; };
+		FE3B0C04000000000000FB04 /* WatchlistProviderFilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C04000000000000FA04 /* WatchlistProviderFilterBar.swift */; };
+		FE3B0C06000000000000FB06 /* WatchlistMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C06000000000000FA06 /* WatchlistMenus.swift */; };
+		FE3B0C08000000000000FB08 /* WatchlistBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C08000000000000FA08 /* WatchlistBrowseView.swift */; };
+		FE3B0D01000000000000FB01 /* WatchlistFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */; };
 		FE4C0D01000000000000FB01 /* SearchHeroMarquee.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D01000000000000FA01 /* SearchHeroMarquee.swift */; };
 		FE4C0D02000000000000FB02 /* SearchStartComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D02000000000000FA02 /* SearchStartComponents.swift */; };
 		FE4C0D03000000000000FB03 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D03000000000000FA03 /* FlowLayout.swift */; };
@@ -365,7 +369,11 @@
 		FE2A0B01000000000000FA01 /* SearchStartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchStartView.swift; sourceTree = "<group>"; };
 		FE2A0B02000000000000FA02 /* SearchDiscoveryServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchDiscoveryServiceProtocol.swift; sourceTree = "<group>"; };
 		FE3B0C01000000000000FA01 /* WatchlistGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistGridView.swift; sourceTree = "<group>"; };
-		FE3B0C02000000000000FA02 /* FolderAlbumRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderAlbumRow.swift; sourceTree = "<group>"; };
+		FE3B0C03000000000000FA03 /* WatchlistFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistFilter.swift; sourceTree = "<group>"; };
+		FE3B0C04000000000000FA04 /* WatchlistProviderFilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistProviderFilterBar.swift; sourceTree = "<group>"; };
+		FE3B0C06000000000000FA06 /* WatchlistMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistMenus.swift; sourceTree = "<group>"; };
+		FE3B0C08000000000000FA08 /* WatchlistBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistBrowseView.swift; sourceTree = "<group>"; };
+		FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistFilterTests.swift; sourceTree = "<group>"; };
 		FE4C0D01000000000000FA01 /* SearchHeroMarquee.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHeroMarquee.swift; sourceTree = "<group>"; };
 		FE4C0D02000000000000FA02 /* SearchStartComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchStartComponents.swift; sourceTree = "<group>"; };
 		FE4C0D03000000000000FA03 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
@@ -593,8 +601,11 @@
 				EE9595C6289EBAAE0016EC25 /* WatchlistView.swift */,
 				EE9595C4289EBA9E0016EC25 /* WatchlistViewModel.swift */,
 				8AA98D8A2ADB165D007963E3 /* WatchlistModel.swift */,
-				FE3B0C02000000000000FA02 /* FolderAlbumRow.swift */,
 				FE3B0C01000000000000FA01 /* WatchlistGridView.swift */,
+				FE3B0C03000000000000FA03 /* WatchlistFilter.swift */,
+				FE3B0C04000000000000FA04 /* WatchlistProviderFilterBar.swift */,
+				FE3B0C06000000000000FA06 /* WatchlistMenus.swift */,
+				FE3B0C08000000000000FA08 /* WatchlistBrowseView.swift */,
 			);
 			path = Watchlist;
 			sourceTree = "<group>";
@@ -718,6 +729,7 @@
 				AB10C012000000000000F012 /* WhatsNewTests.swift */,
 				1A110C01000000000000FC01 /* LocalizationTests.swift */,
 				26E0742AA5A5FB5FBDFEF82F /* ProviderBrowseTests.swift */,
+				FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */,
 			);
 			path = WatchnowTests;
 			sourceTree = "<group>";
@@ -983,8 +995,11 @@
 				FE4C0D03000000000000FB03 /* FlowLayout.swift in Sources */,
 				FE4C0D02000000000000FB02 /* SearchStartComponents.swift in Sources */,
 				FE4C0D01000000000000FB01 /* SearchHeroMarquee.swift in Sources */,
-				FE3B0C02000000000000FB02 /* FolderAlbumRow.swift in Sources */,
 				FE3B0C01000000000000FB01 /* WatchlistGridView.swift in Sources */,
+				FE3B0C03000000000000FB03 /* WatchlistFilter.swift in Sources */,
+				FE3B0C04000000000000FB04 /* WatchlistProviderFilterBar.swift in Sources */,
+				FE3B0C06000000000000FB06 /* WatchlistMenus.swift in Sources */,
+				FE3B0C08000000000000FB08 /* WatchlistBrowseView.swift in Sources */,
 				FE2A0B02000000000000FB02 /* SearchDiscoveryServiceProtocol.swift in Sources */,
 				FE2A0B01000000000000FB01 /* SearchStartView.swift in Sources */,
 				FE7F1A01000000000000FB01 /* SearchFieldBar.swift in Sources */,
@@ -1076,6 +1091,7 @@
 				AB10C013000000000000F013 /* WhatsNewTests.swift in Sources */,
 				1A110C01000000000000FC02 /* LocalizationTests.swift in Sources */,
 				B35077515C0EE0C655675467 /* ProviderBrowseTests.swift in Sources */,
+				FE3B0D01000000000000FB01 /* WatchlistFilterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
