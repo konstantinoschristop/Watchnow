@@ -9,10 +9,6 @@ import Foundation
 
 final class SeriesService: BaseNetworkService {
 
-    func fetchPopularSeries(page: Int) async throws -> GenericResultResponse {
-        return try await request(urlString: API.TV.popular(page: page))
-    }
-
     func fetchAiringTodaySeries(page: Int) async throws -> GenericResultResponse {
         return try await request(urlString: API.TV.airingToday(page: page))
     }
@@ -32,6 +28,14 @@ final class SeriesService: BaseNetworkService {
     /// in the section list), so the duplicate is logical, not actual.
     func fetchTopRatedSeries(page: Int) async throws -> GenericResultResponse {
         return try await request(urlString: API.TV.topRated(page: page))
+    }
+
+    func fetchPremieringSoon(from: String, to: String, page: Int) async throws -> GenericResultResponse {
+        return try await request(urlString: API.TV.premieringSoon(from: from, to: to, page: page))
+    }
+
+    func fetchLimitedSeries(page: Int) async throws -> GenericResultResponse {
+        return try await request(urlString: API.TV.limitedSeries(page: page))
     }
 }
 

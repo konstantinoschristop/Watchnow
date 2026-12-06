@@ -27,10 +27,6 @@ extension SeriesService: ContentService {
         try await fetchTrendingSeries(page: page)
     }
     
-    func fetchPopular(page: Int) async throws -> GenericResultResponse {
-        try await fetchPopularSeries(page: page)
-    }
-    
     func fetchUpcomingOrAiring(page: Int) async throws -> GenericResultResponse {
         try await fetchAiringTodaySeries(page: page)
     }
@@ -41,5 +37,22 @@ extension SeriesService: ContentService {
 
     func fetchTopRated(page: Int) async throws -> GenericResultResponse {
         try await fetchTopRatedSeries(page: page)
+    }
+
+    var ownSections: [ViewSections] { [.premieresSoonSeries, .limitedSeries] }
+
+    func fetchRow(_ section: ViewSections,
+                  page: Int,
+                  context: FeedRowContext) async throws -> GenericResultResponse {
+        switch section {
+        case .premieresSoonSeries:
+            return try await fetchPremieringSoon(from: context.day(1),
+                                                 to: context.day(FeedRows.premieresSoonDays),
+                                                 page: page)
+        case .limitedSeries:
+            return try await fetchLimitedSeries(page: page)
+        default:
+            return GenericResultResponse(results: [])
+        }
     }
 }

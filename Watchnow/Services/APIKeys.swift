@@ -294,9 +294,6 @@ enum API {
     }
 
     enum Movie {
-        static func popular(page: Int) -> String {
-            return "\(API.baseURL)/movie/popular?api_key=\(API.key)&language=\(API.language)&page=\(page)"
-        }
         /// `region` scopes the list to release dates in that country; nil
         /// means anywhere in the world. See `BaseNetworkService.requestRegional`.
         static func upcoming(page: Int, region: String?) -> String {
@@ -321,12 +318,44 @@ enum API {
         static func topRated(page: Int) -> String {
             return "\(API.baseURL)/discover/movie?api_key=\(API.key)&language=\(API.language)&sort_by=vote_average.desc&vote_count.gte=30000&page=\(page)"
         }
+
+        /// Films first released between the two days (yyyy-MM-dd) that are
+        /// included with a subscription in `region` — on one of
+        /// `providerIDs`, or on any service when that's empty. Most popular
+        /// first.
+        ///
+        /// TMDB knows where a film streams, not when it got there, so this is
+        /// "recent films you can stream", not "just added": a film that came
+        /// out in cinemas in the summer and reached Netflix last week is in;
+        /// a ten-year-old one Netflix added yesterday isn't.
+        static func newOnStreaming(region: String,
+                                   providerIDs: [Int],
+                                   releasedFrom: String,
+                                   releasedTo: String,
+                                   page: Int) -> String {
+            var url = "\(API.baseURL)/discover/movie?api_key=\(API.key)&language=\(API.language)&include_adult=false&watch_region=\(region)&with_watch_monetization_types=flatrate&primary_release_date.gte=\(releasedFrom)&primary_release_date.lte=\(releasedTo)&sort_by=popularity.desc&page=\(page)"
+            if !providerIDs.isEmpty {
+                url += "&with_watch_providers=\(providerIDs.map(String.init).joined(separator: "|"))"
+            }
+            return url
+        }
+
+        /// Films whose digital release in `region` — TMDB's release type 4,
+        /// to stream, rent or buy at home — falls between the two days
+        /// (yyyy-MM-dd). Most popular first.
+        ///
+        /// With `region` and a release type set, TMDB matches the dates
+        /// against that country's releases of that type, and returns the
+        /// earliest of them as `release_date`.
+        static func comingToDigital(region: String,
+                                    from: String,
+                                    to: String,
+                                    page: Int) -> String {
+            return "\(API.baseURL)/discover/movie?api_key=\(API.key)&language=\(API.language)&include_adult=false&region=\(region)&with_release_type=4&release_date.gte=\(from)&release_date.lte=\(to)&sort_by=popularity.desc&page=\(page)"
+        }
     }
 
     enum TV {
-        static func popular(page: Int) -> String {
-            return "\(API.baseURL)/tv/popular?api_key=\(API.key)&language=\(API.language)&page=\(page)"
-        }
         static func airingToday(page: Int) -> String {
             return "\(API.baseURL)/tv/on_the_air?api_key=\(API.key)&language=\(API.language)&page=\(page)"
         }
@@ -339,6 +368,24 @@ enum API {
         /// content while still surfacing Breaking Bad, Band of Brothers, etc.
         static func topRated(page: Int) -> String {
             return "\(API.baseURL)/discover/tv?api_key=\(API.key)&language=\(API.language)&sort_by=vote_average.desc&vote_count.gte=12000&page=\(page)"
+        }
+
+        /// Series whose first episode airs between the two days (yyyy-MM-dd),
+        /// most anticipated first. New series only — a returning show's new
+        /// season keeps its original first air date.
+        ///
+        /// Limited to scripted series, miniseries and documentaries (TMDB
+        /// types 4, 2 and 0): talk, news and reality launches outnumber them
+        /// and aren't what "a new series" means to most people.
+        static func premieringSoon(from: String, to: String, page: Int) -> String {
+            return "\(API.baseURL)/discover/tv?api_key=\(API.key)&language=\(API.language)&include_adult=false&include_null_first_air_dates=false&first_air_date.gte=\(from)&first_air_date.lte=\(to)&with_type=0|2|4&sort_by=popularity.desc&page=\(page)"
+        }
+
+        /// Miniseries (TMDB type 2), most popular first. A vote floor keeps
+        /// it to ones enough people have actually watched — the type is set
+        /// on plenty of obscure entries.
+        static func limitedSeries(page: Int) -> String {
+            return "\(API.baseURL)/discover/tv?api_key=\(API.key)&language=\(API.language)&include_adult=false&with_type=2&vote_count.gte=200&sort_by=popularity.desc&page=\(page)"
         }
     }
 

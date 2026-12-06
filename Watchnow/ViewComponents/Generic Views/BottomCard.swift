@@ -89,15 +89,16 @@ struct BottomCard: View {
         }
     }
 
-    /// Rating chip + release year, separated by a dot. Both components are
-    /// rendered conditionally so a missing rating or missing date collapses
-    /// cleanly instead of leaving a floating separator.
+    /// Rating chip + release year (or day — see `dateString`), separated by
+    /// a dot. Both components are rendered conditionally so a missing rating
+    /// or missing date collapses cleanly instead of leaving a floating
+    /// separator.
     @ViewBuilder
     private var metaRow: some View {
-        let year = yearString
+        let date = dateString
         let ratingText = rating.map(\.ratingText)
 
-        if ratingText != nil || year != nil {
+        if ratingText != nil || date != nil {
             HStack(spacing: 5) {
                 if let ratingText {
                     HStack(spacing: 2) {
@@ -109,13 +110,13 @@ struct BottomCard: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                if ratingText != nil, year != nil {
+                if ratingText != nil, date != nil {
                     Text("•")
                         .appFont(10, relativeTo: .caption2)
                         .foregroundColor(.secondary.opacity(0.6))
                 }
-                if let year {
-                    Text(year)
+                if let date {
+                    Text(date)
                         .appFont(10, weight: .medium, relativeTo: .caption2)
                         .foregroundColor(.secondary)
                 }
@@ -135,6 +136,23 @@ struct BottomCard: View {
     private var yearString: String? {
         let raw = content.getReleaseDate(addSeparator: false)
         return raw.isEmpty ? nil : raw
+    }
+
+    /// The day rather than the year on rows about what's still to come —
+    /// "Dec 18" is the thing to know about a film that isn't out. Read and
+    /// written in UTC, since a release day has no time zone to shift it.
+    ///
+    /// Only for a day still ahead. TMDB's upcoming list can carry a film's
+    /// first release elsewhere — already past — while the one in the user's
+    /// country is yet to come, and "Oct 16" under Coming Soon reads as a
+    /// mistake. The year makes no such claim.
+    private var dateString: String? {
+        guard section?.showsReleaseDay == true,
+              let day = content.releaseDay,
+              day > ReleaseDay.key(for: Date(), calendar: .current),
+              let date = try? Date(day, strategy: Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
+        else { return yearString }
+        return date.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day())
     }
 }
 

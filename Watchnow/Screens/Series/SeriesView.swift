@@ -20,7 +20,8 @@ struct SeriesView: View {
                         sections: [.trendingSeries,
                                    .streamingServicesSeries,
                                    .airingTodaySeries,
-                                   .popularSeries,
+                                   .premieresSoonSeries,
+                                   .limitedSeries,
                                    .topRatedSeries])
     }
 }

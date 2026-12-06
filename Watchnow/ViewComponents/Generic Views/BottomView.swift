@@ -11,6 +11,8 @@ import SwiftUI
 struct BottomView: View {
 
     var results: [Result]
+    /// The row's header — usually the section's own title, but a row can
+    /// name itself after the user's situation (`ViewSections.title(hasServices:)`).
     var viewTitle: String
     var screenType: ScreenTypes
     var viewModel: BaseViewModelProtocol
@@ -27,7 +29,7 @@ struct BottomView: View {
         // keeps its own typography.
         VStack(alignment: .leading, spacing: 8) {
             SectionHeaderView(
-                title: viewSection.cleanTitle,
+                title: viewTitle,
                 icon: viewSection.themeIcon,
                 tint: viewSection.themeColor,
                 showsPulse: viewSection.isTrending

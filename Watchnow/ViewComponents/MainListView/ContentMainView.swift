@@ -248,10 +248,10 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
         // they change them, is a sheet over this view, and iCloud can change
         // them from another device; either way, re-sort when they do.
         .onReceive(NotificationCenter.default.publisher(for: StreamingPreferences.didChange)) { _ in
-            viewModel.applySubscribedOrder()
+            viewModel.subscriptionsChanged()
         }
         .onReceive(NotificationCenter.default.publisher(for: CloudSync.didMergeRemoteChanges)) { _ in
-            viewModel.applySubscribedOrder()
+            viewModel.subscriptionsChanged()
         }
         .toolbarTitleDisplayMode(.inlineLarge)
         .fullScreenCover(isPresented: $movieNightPresented) {
@@ -295,7 +295,7 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
                 EmptyView()
             } else {
                 BottomView(results: results,
-                           viewTitle: section.title,
+                           viewTitle: section.title(hasServices: viewModel.rowsUseServices),
                            screenType: section.screenType,
                            viewModel: viewModel,
                            viewSection: section,
@@ -353,10 +353,11 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
         let raw: [Result]?
         switch section {
         case .trendingMovies, .trendingSeries:    raw = viewModel.trending?.result.results
-        case .popularMovies,  .popularSeries:     raw = viewModel.popular?.result.results
         case .upcomingMovies, .airingTodaySeries: raw = viewModel.special?.result.results
         case .latestMovies,   .latestSeries:      raw = viewModel.latest?.result.results
         case .topRatedMovies, .topRatedSeries:    raw = viewModel.topRated?.result.results
+        case .newOnServicesMovies, .comingToDigitalMovies, .premieresSoonSeries, .limitedSeries:
+            raw = viewModel.rows[section]?.result.results
         // Streaming-services renders providers, not results — caller
         // handles it via its own branch in the dispatcher and never
         // reaches this point. Returning nil keeps the switch exhaustive
@@ -364,19 +365,22 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
         case .streamingServicesMovies, .streamingServicesSeries: raw = nil
         }
 
-        guard let raw else { return nil }
+        // Too few to be worth a row — judged before any genre filter, which
+        // narrows a row the user chose to narrow, not one that's thin.
+        guard let raw, raw.count >= section.minimumCount else { return nil }
         guard let genreID = selectedGenreID else { return raw }
 
         let filtered = raw.filter { $0.genre_ids?.contains(genreID) == true }
         return filtered.isEmpty ? nil : filtered
     }
 
-    /// Where to slot the native ad card. Limited to the one prominent
-    /// "Most Watched" (popular) row, after the 3rd poster, so it reads as
-    /// part of the scroll without peppering ad requests across every row.
+    /// Where to slot the native ad card. Limited to one prominent row per
+    /// tab — the one that took Most Watched's place — after the 3rd poster,
+    /// so it reads as part of the scroll without peppering ad requests
+    /// across every row.
     private func adSlot(for section: ViewSections) -> Int? {
         switch section {
-        case .popularMovies, .popularSeries:   return 3
+        case .newOnServicesMovies, .premieresSoonSeries: return 3
         case .topRatedMovies, .topRatedSeries: return 3
         default: return nil
         }

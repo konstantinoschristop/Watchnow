@@ -182,6 +182,7 @@
 		FE3B0C06000000000000FB06 /* WatchlistMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C06000000000000FA06 /* WatchlistMenus.swift */; };
 		FE3B0C08000000000000FB08 /* WatchlistBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0C08000000000000FA08 /* WatchlistBrowseView.swift */; };
 		FE3B0D01000000000000FB01 /* WatchlistFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */; };
+		FE3B0D02000000000000FB02 /* HomeFeedRowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE3B0D02000000000000FA02 /* HomeFeedRowsTests.swift */; };
 		FE4C0D01000000000000FB01 /* SearchHeroMarquee.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D01000000000000FA01 /* SearchHeroMarquee.swift */; };
 		FE4C0D02000000000000FB02 /* SearchStartComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D02000000000000FA02 /* SearchStartComponents.swift */; };
 		FE4C0D03000000000000FB03 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4C0D03000000000000FA03 /* FlowLayout.swift */; };
@@ -374,6 +375,7 @@
 		FE3B0C06000000000000FA06 /* WatchlistMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistMenus.swift; sourceTree = "<group>"; };
 		FE3B0C08000000000000FA08 /* WatchlistBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistBrowseView.swift; sourceTree = "<group>"; };
 		FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistFilterTests.swift; sourceTree = "<group>"; };
+		FE3B0D02000000000000FA02 /* HomeFeedRowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeFeedRowsTests.swift; sourceTree = "<group>"; };
 		FE4C0D01000000000000FA01 /* SearchHeroMarquee.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHeroMarquee.swift; sourceTree = "<group>"; };
 		FE4C0D02000000000000FA02 /* SearchStartComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchStartComponents.swift; sourceTree = "<group>"; };
 		FE4C0D03000000000000FA03 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
@@ -730,6 +732,7 @@
 				1A110C01000000000000FC01 /* LocalizationTests.swift */,
 				26E0742AA5A5FB5FBDFEF82F /* ProviderBrowseTests.swift */,
 				FE3B0D01000000000000FA01 /* WatchlistFilterTests.swift */,
+				FE3B0D02000000000000FA02 /* HomeFeedRowsTests.swift */,
 			);
 			path = WatchnowTests;
 			sourceTree = "<group>";
@@ -1092,6 +1095,7 @@
 				1A110C01000000000000FC02 /* LocalizationTests.swift in Sources */,
 				B35077515C0EE0C655675467 /* ProviderBrowseTests.swift in Sources */,
 				FE3B0D01000000000000FB01 /* WatchlistFilterTests.swift in Sources */,
+				FE3B0D02000000000000FB02 /* HomeFeedRowsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

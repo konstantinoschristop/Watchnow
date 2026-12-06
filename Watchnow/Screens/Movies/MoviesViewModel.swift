@@ -27,10 +27,6 @@ extension MovieService: ContentService {
         try await fetchTrendingMovies(page: page)
     }
     
-    func fetchPopular(page: Int) async throws -> GenericResultResponse {
-        try await fetchPopularMovies(page: page)
-    }
-    
     func fetchUpcomingOrAiring(page: Int) async throws -> GenericResultResponse {
         try await fetchUpcomingMovies(page: page)
     }
@@ -41,5 +37,28 @@ extension MovieService: ContentService {
 
     func fetchTopRated(page: Int) async throws -> GenericResultResponse {
         try await fetchTopRatedMovies(page: page)
+    }
+
+    var ownSections: [ViewSections] { [.newOnServicesMovies, .comingToDigitalMovies] }
+
+    func fetchRow(_ section: ViewSections,
+                  page: Int,
+                  context: FeedRowContext) async throws -> GenericResultResponse {
+        switch section {
+        case .newOnServicesMovies:
+            return try await fetchNewOnStreaming(region: context.region,
+                                                 providerIDs: context.providerIDs,
+                                                 releasedFrom: context.day(-FeedRows.newOnStreamingDays),
+                                                 releasedTo: context.day(0),
+                                                 page: page)
+        case .comingToDigitalMovies:
+            let response = try await fetchComingToDigital(region: context.region,
+                                                          from: context.day(1),
+                                                          to: context.day(FeedRows.comingToDigitalDays),
+                                                          page: page)
+            return FeedRows.stillToCome(response, after: context.day(0))
+        default:
+            return GenericResultResponse(results: [])
+        }
     }
 }

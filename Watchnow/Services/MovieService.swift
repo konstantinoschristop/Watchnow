@@ -18,10 +18,6 @@ final class MovieService: BaseNetworkService {
         try await requestRegional { API.Movie.upcoming(page: page, region: $0) }
     }
 
-    func fetchPopularMovies(page: Int) async throws -> GenericResultResponse {
-        try await request(urlString: API.Movie.popular(page: page))
-    }
-
     func fetchTrendingMovies(page: Int) async throws -> GenericResultResponse {
         try await request(urlString: API.Movie.trending(page: page))
     }
@@ -32,6 +28,28 @@ final class MovieService: BaseNetworkService {
 
     func fetchTopRatedMovies(page: Int) async throws -> GenericResultResponse {
         try await request(urlString: API.Movie.topRated(page: page))
+    }
+
+    func fetchNewOnStreaming(region: String,
+                             providerIDs: [Int],
+                             releasedFrom: String,
+                             releasedTo: String,
+                             page: Int) async throws -> GenericResultResponse {
+        try await request(urlString: API.Movie.newOnStreaming(region: region,
+                                                              providerIDs: providerIDs,
+                                                              releasedFrom: releasedFrom,
+                                                              releasedTo: releasedTo,
+                                                              page: page))
+    }
+
+    /// Not `requestRegional`: a digital release is a fact about one
+    /// country, and the worldwide list it falls back to would be dates the
+    /// user can't act on.
+    func fetchComingToDigital(region: String,
+                              from: String,
+                              to: String,
+                              page: Int) async throws -> GenericResultResponse {
+        try await request(urlString: API.Movie.comingToDigital(region: region, from: from, to: to, page: page))
     }
 }
 

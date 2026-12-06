@@ -10,26 +10,34 @@ import SwiftUI
 
 enum ViewSections {
     case upcomingMovies
-    case popularMovies
     case trendingMovies
     case latestMovies
     case topRatedMovies
     case streamingServicesMovies
+    /// Recent films included with the user's services.
+    case newOnServicesMovies
+    /// Films about to be released to stream or rent in the user's region.
+    case comingToDigitalMovies
 
-    case popularSeries
     case airingTodaySeries
     case trendingSeries
     case latestSeries
     case topRatedSeries
     case streamingServicesSeries
+    /// New series about to start.
+    case premieresSoonSeries
+    /// Miniseries: one season, a beginning and an end.
+    case limitedSeries
 }
 
 extension ViewSections {
     var screenType: ScreenTypes {
         switch self {
-        case .upcomingMovies, .popularMovies, .trendingMovies, .latestMovies, .topRatedMovies, .streamingServicesMovies:
+        case .upcomingMovies, .trendingMovies, .latestMovies, .topRatedMovies, .streamingServicesMovies,
+             .newOnServicesMovies, .comingToDigitalMovies:
             return .movie
-        case .popularSeries, .airingTodaySeries, .trendingSeries, .latestSeries, .topRatedSeries, .streamingServicesSeries:
+        case .airingTodaySeries, .trendingSeries, .latestSeries, .topRatedSeries, .streamingServicesSeries,
+             .premieresSoonSeries, .limitedSeries:
             return .tv
         }
     }
@@ -41,17 +49,17 @@ extension ViewSections {
         switch self {
         case .trendingMovies: return "🔥 Hot Right Now"
         case .latestMovies: return "🎟️ In Theaters Now"
-        case .popularMovies: return "Most Watched"
         case .upcomingMovies: return "Coming Soon"
         case .topRatedMovies: return "🏆 Top 10 of All Time"
         case .streamingServicesMovies: return "Browse by Streaming"
+        case .newOnServicesMovies, .comingToDigitalMovies: return cleanTitle
 
         case .trendingSeries: return "🔥 Binge-Worthy Today"
         case .airingTodaySeries: return "Fresh Episodes"
-        case .popularSeries: return "Most Watched"
         case .latestSeries: return "Critics' Choice"
         case .topRatedSeries: return "🏆 Top 10 of All Time"
         case .streamingServicesSeries: return "Browse by Streaming"
+        case .premieresSoonSeries, .limitedSeries: return cleanTitle
         }
     }
 
@@ -63,14 +71,25 @@ extension ViewSections {
         switch self {
         case .trendingMovies: return String(localized: "Hot Right Now", comment: "Home feed section title")
         case .latestMovies: return String(localized: "In Theaters Now", comment: "Home feed section title")
-        case .popularMovies, .popularSeries: return String(localized: "Most Watched", comment: "Home feed section title")
         case .upcomingMovies: return String(localized: "Coming Soon", comment: "Home feed section title")
         case .trendingSeries: return String(localized: "Binge-Worthy Today", comment: "Home feed section title")
         case .airingTodaySeries: return String(localized: "Fresh Episodes", comment: "Home feed section title")
         case .latestSeries: return String(localized: "Critics' Choice", comment: "Home feed section title")
         case .topRatedMovies, .topRatedSeries: return String(localized: "Top 10 of All Time", comment: "Home feed section title")
         case .streamingServicesMovies, .streamingServicesSeries: return String(localized: "Browse by Streaming", comment: "Home feed section title")
+        case .newOnServicesMovies: return String(localized: "New on Your Services", comment: "Home feed section title: recent films included with the streaming services the user has")
+        case .comingToDigitalMovies: return String(localized: "Coming to Digital", comment: "Home feed section title: films about to be released to stream or rent at home")
+        case .premieresSoonSeries: return String(localized: "Premieres Soon", comment: "Home feed section title: new series about to start")
+        case .limitedSeries: return String(localized: "Limited Series", comment: "Home feed section title: miniseries, a single season with an ending")
         }
+    }
+
+    /// The header for this row. New on Your Services can only be about the
+    /// user's services once they've said which those are; until then it
+    /// covers every subscription, and says so.
+    func title(hasServices: Bool) -> String {
+        guard self == .newOnServicesMovies, !hasServices else { return cleanTitle }
+        return String(localized: "New to Streaming", comment: "Home feed section title: recent films included with any streaming subscription")
     }
 
     /// Section-specific SF Symbol. Rendered at the leading edge of the
@@ -80,12 +99,15 @@ extension ViewSections {
         switch self {
         case .trendingMovies, .trendingSeries: return "flame.fill"
         case .latestMovies:                    return "ticket.fill"
-        case .popularMovies, .popularSeries:   return "eye.fill"
         case .upcomingMovies:                  return "calendar"
         case .airingTodaySeries:               return "sparkles"
         case .latestSeries:                    return "star.circle.fill"
         case .topRatedMovies, .topRatedSeries: return "trophy.fill"
         case .streamingServicesMovies, .streamingServicesSeries: return "play.tv.fill"
+        case .newOnServicesMovies:             return "play.rectangle.on.rectangle.fill"
+        case .comingToDigitalMovies:           return "sofa.fill"
+        case .premieresSoonSeries:             return "calendar.badge.clock"
+        case .limitedSeries:                   return "rectangle.stack.fill"
         }
     }
 
@@ -134,6 +156,28 @@ extension ViewSections {
         case .topRatedMovies, .topRatedSeries: return true
         default: return false
         }
+    }
+
+    /// Rows about what's still to come, whose cards say the day rather than
+    /// the year — "Dec 18" is the thing to know about a film not out yet.
+    var showsReleaseDay: Bool {
+        switch self {
+        case .upcomingMovies, .comingToDigitalMovies, .premieresSoonSeries: return true
+        default: return false
+        }
+    }
+
+    /// Fewer cards than this and the row isn't drawn. TMDB's digital
+    /// release dates are well kept for some countries and barely entered
+    /// for others; a row of two obscure titles says more about the data
+    /// than about what's coming.
+    var minimumCount: Int {
+        self == .comingToDigitalMovies ? 5 : 1
+    }
+
+    /// Fetched for the user's own services, so asked again when they change.
+    var dependsOnServices: Bool {
+        self == .newOnServicesMovies
     }
 
     /// Horizontal tile row of streaming-service logos. Tapping a tile
