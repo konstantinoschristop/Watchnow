@@ -51,6 +51,11 @@ final class InterstitialAdManager: NSObject {
     private var lastShownAt: Date?
     private var shownThisSession = 0
 
+    /// True from the moment the ad goes up until it is dismissed. Lets a
+    /// screen that appears underneath it (the Movie Night results) hold its
+    /// entrance until the user can actually see it.
+    private(set) var isPresenting = false
+
     private override init() { super.init() }
 
     // MARK: - Loading
@@ -93,6 +98,7 @@ final class InterstitialAdManager: NSObject {
             preload()
             return
         }
+        isPresenting = true
         ad.present(from: nil)
         lastShownAt = Date()
         shownThisSession += 1
@@ -105,6 +111,7 @@ final class InterstitialAdManager: NSObject {
 extension InterstitialAdManager: FullScreenContentDelegate {
 
     func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) {
+        isPresenting = false
         self.ad = nil
         // Get the next one ready for a later session.
         preload()
@@ -112,6 +119,7 @@ extension InterstitialAdManager: FullScreenContentDelegate {
 
     func ad(_ ad: any FullScreenPresentingAd,
             didFailToPresentFullScreenContentWithError error: any Error) {
+        isPresenting = false
         self.ad = nil
         preload()
     }

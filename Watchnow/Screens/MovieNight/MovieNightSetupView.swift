@@ -202,7 +202,7 @@ struct MovieNightSetupView: View {
         // away under the button cleanly.
         .background {
             LinearGradient(
-                colors: [Color(.background).opacity(0), Color(.background)],
+                colors: [.black.opacity(0), .black.opacity(0.75)],
                 startPoint: .top,
                 endPoint: .bottom
             )

@@ -18,11 +18,16 @@ struct MovieNightView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(.background).ignoresSafeArea()
-                content
+                MovieNightBackdrop()
+                // The whole flow lives on the dark backdrop, so it is dark
+                // whatever the system appearance. Scoped to this content —
+                // the details page it pushes keeps the app's own look.
+                content.environment(\.colorScheme, .dark)
             }
             .navigationTitle("Movie Night")
             .navigationBarTitleDisplayMode(.inline)
+            // Light title and status bar to match the dark backdrop.
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -110,5 +115,38 @@ extension LinearGradient {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+    }
+}
+
+// MARK: - Backdrop
+
+/// The night-in photograph behind every Movie Night screen: navy and purple
+/// light, a lamp and plants on the left, popcorn and a sofa at the foot. It
+/// fills the screen behind the content, anchored to the bottom so the popcorn
+/// stays in frame on a tall phone, and darkened enough at the edges for text
+/// to read over it.
+struct MovieNightBackdrop: View {
+    var body: some View {
+        Color.clear
+            .overlay(alignment: .bottom) {
+                Image("MovieNightBackdrop")
+                    .resizable()
+                    .scaledToFill()
+            }
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.35), location: 0),
+                        .init(color: .black.opacity(0.10), location: 0.35),
+                        .init(color: .black.opacity(0.55), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .background(Color.black)
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
