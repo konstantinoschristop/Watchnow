@@ -1,6 +1,6 @@
-Chaque plateforme de streaming a désormais sa propre page.
+La Soirée ciné change de look, avec un rappel le vendredi si vous le souhaitez.
 
-• Dans « Explorer par plateforme », touchez « Explorer tout » pour voir tout ce que propose une plateforme : son Top 10, Films ou Séries, chaque genre, triés par Populaires, Mieux notés ou Plus récents.
-• Cherchez dans une plateforme et voyez où regarder ce qu’elle n’a pas. Vos services passent désormais en premier.
-• Un nouvel en-tête dans Films et Séries : le logo de chaque titre sur une image qui en est tirée, avec « Bande-annonce » et « À voir plus tard » à portée de main.
-• Davantage de titres ont une bande-annonce, et le retour à « Ma liste » est plus fluide.
+• Soirée ciné : un décor de cinéma et vos matchs présentés en grille d’affiches de même taille. Pas d’idée ? Touchez « Choisir un film ».
+• Nouveau : le « Rappel hebdomadaire pour la soirée ciné ». Activez-le dans Réglages et recevez un petit rappel chaque vendredi à 20 h 00. Il reste désactivé tant que vous ne l’activez pas.
+• Quatre nouvelles rangées dans Films et Séries : « Bientôt en VOD », « Nouveautés sur vos services », « Nouvelles séries à venir » et « Mini-séries ». Elles remplacent « Les plus populaires ».
+• Une liste plus simple : une pastille par service de streaming, un menu sur le titre pour vos dossiers, et « Explorer ».

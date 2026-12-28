@@ -1,6 +1,6 @@
-Jeder Streamingdienst hat jetzt eine eigene Seite.
+Der Filmabend im neuen Look – und auf Wunsch mit einer Erinnerung am Freitag.
 
-• Tippe unter „Nach Dienst stöbern“ auf „Alles entdecken“, um alles zu sehen, was ein Dienst bietet: seine Top 10, Filme oder Serien, jedes Genre – sortiert nach Beliebt, Bestbewertet oder Neueste.
-• Durchsuche einen Dienst und sieh, wo Titel laufen, die er nicht hat. Deine eigenen Dienste stehen jetzt an erster Stelle.
-• Ein neuer Kopfbereich in „Filme“ und „Serien“: das Logo jedes Titels über einem Standbild daraus, mit „Trailer“ und „Später ansehen“ direkt zur Hand.
-• Mehr Titel haben einen Trailer, und der Weg zurück zur Merkliste ist flüssiger.
+• Filmabend: ein stimmungsvoller Hintergrund und deine Treffer als gleichmäßiges Posterraster. Kannst du dich nicht entscheiden? Tippe auf „Film auswählen“.
+• Neu: die „Wöchentliche Erinnerung an den Filmabend“. Schalte sie in den Einstellungen ein und werde jeden Freitag um 20:00 Uhr erinnert. Sie bleibt aus, bis du sie aktivierst.
+• Vier neue Reihen in „Filme“ und „Serien“: „Bald digital“, „Neu bei deinen Diensten“, „Bald neu“ und „Miniserien“. Sie ersetzen „Meistgesehen“.
+• Eine einfachere Merkliste: eine Schaltfläche für jeden Streamingdienst, ein Menü am Titel für deine Ordner und „Entdecken“.

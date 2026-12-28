@@ -1,6 +1,6 @@
-Cada plataforma de streaming tiene ahora su propia página.
+La noche de cine estrena diseño, y con un recordatorio los viernes si quieres.
 
-• En «Explora por plataforma», toca «Explora todo» para ver todo lo que ofrece una plataforma: su Top 10, Películas o Series, cada género y orden por Populares, Mejor valorados o Más recientes.
-• Busca dentro de una plataforma y descubre dónde ver lo que no tiene. Tus plataformas aparecen ahora primero.
-• Nueva cabecera en Películas y Series: el logotipo de cada título sobre un fotograma, con «Tráiler» y «Ver más tarde» a mano.
-• Más títulos tienen tráiler, y volver a «Mi lista» es más fluido.
+• Noche de cine: un fondo de cine y tus coincidencias en una cuadrícula de pósteres del mismo tamaño. ¿No te decides? Toca «Elegir una película».
+• Novedad: el «Recordatorio semanal de noche de cine». Actívalo en Ajustes y recibe un aviso cada viernes a las 20:00. Viene desactivado hasta que tú lo decidas.
+• Cuatro filas nuevas en Películas y Series: «Próximamente en digital», «Nuevo en tus plataformas», «Estrenos próximos» y «Miniseries». Ocupan el lugar de «Lo más visto».
+• Una «Mi lista» más sencilla: una pastilla por cada plataforma, un menú en el título para tus carpetas y «Explorar».

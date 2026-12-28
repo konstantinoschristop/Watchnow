@@ -1,6 +1,6 @@
-Every streaming service now has a page of its own.
+Movie Night has a new look, and there’s a Friday reminder if you want one.
 
-• In Browse by Streaming, tap Explore all to see everything on a service: its Top 10, Movies or Series, every genre, sorted by Popular, Top Rated or Newest.
-• Search within a service, and see where anything it doesn’t have is streaming instead. Your own services now come first.
-• A new header on Movies and Series: each title’s own logo over a still from it, with Trailer and Watch Later right there.
-• More titles have trailers, and going back to your Watchlist is smoother.
+• Movie Night: a cinematic backdrop, and your matches laid out as an even grid of posters. Can’t choose? Tap Pick a Movie.
+• New: the Weekly Movie Night Reminder. Turn it on in Settings and get a nudge every Friday at 20:00. It stays off until you switch it on.
+• Four new rows on Movies and Series: Coming to Digital, New on Your Services, Premieres Soon and Limited Series. They take the place of Most Watched.
+• A simpler Watchlist: a pill for each streaming service, a menu on the title for your folders, and Browse.
