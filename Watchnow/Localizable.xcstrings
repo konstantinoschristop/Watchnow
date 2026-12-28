@@ -7,177 +7,838 @@
     " " : {
       "shouldTranslate" : false
     },
-    "Coming to Digital" : {
-      "comment" : "Home feed section title: films about to be released to stream or rent at home",
+    "All you’re missing is something good to watch. Let’s find it." : {
+      "comment" : "Weekly Friday notification body",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bald digital"
+            "value" : "Jetzt fehlt nur noch ein guter Film. Lass uns einen finden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σύντομα σε ψηφιακή διάθεση"
+            "value" : "Το μόνο που λείπει είναι μια καλή ταινία. Πάμε να τη βρούμε."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próximamente en digital"
+            "value" : "Solo falta algo bueno que ver. Vamos a encontrarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bientôt en VOD"
+            "value" : "Il ne manque plus qu’un bon film. Trouvons-le ensemble."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em breve no digital"
+            "value" : "Só falta escolher algo bom para assistir. Vamos encontrar!"
           }
         }
       }
     },
-    "Limited Series" : {
-      "comment" : "Home feed section title: miniseries, a single season with an ending",
+    "Can’t decide what to watch?" : {
+      "comment" : "Weekly Friday notification title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniserien"
+            "value" : "Du weißt nicht, was du schauen sollst?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μίνι σειρές"
+            "value" : "Δεν ξέρεις τι να δεις;"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniseries"
+            "value" : "¿No sabes qué ver?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mini-séries"
+            "value" : "Vous ne savez pas quoi regarder ?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minisséries"
+            "value" : "Não sabe o que assistir?"
           }
         }
       }
     },
-    "New on Your Services" : {
-      "comment" : "Home feed section title: recent films included with the streaming services the user has",
+    "Explore your watchlist and discover something for tonight." : {
+      "comment" : "Weekly Friday notification body",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neu bei deinen Diensten"
+            "value" : "Stöbere in deiner Merkliste und entdecke etwas für heute Abend."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Νέα στις υπηρεσίες σου"
+            "value" : "Εξερεύνησε τη λίστα σου και ανακάλυψε κάτι για απόψε."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuevo en tus plataformas"
+            "value" : "Explora tu lista y descubre algo para esta noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveautés sur vos services"
+            "value" : "Parcourez votre liste et découvrez quelque chose pour ce soir."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novidades nos seus serviços"
+            "value" : "Explore sua lista e descubra algo para hoje à noite."
           }
         }
       }
     },
-    "New to Streaming" : {
-      "comment" : "Home feed section title: recent films included with any streaming subscription",
+    "Friday is here. Find something great to watch tonight." : {
+      "comment" : "Weekly Friday notification body",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neu im Streaming"
+            "value" : "Es ist Freitag. Finde etwas Tolles für heute Abend."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Νέα στο streaming"
+            "value" : "Έφτασε η Παρασκευή. Βρες κάτι υπέροχο να δεις απόψε."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuevo en streaming"
+            "value" : "Ya es viernes. Encuentra algo genial para ver esta noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveautés en streaming"
+            "value" : "C’est vendredi. Trouvez un super film à regarder ce soir."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novidades no streaming"
+            "value" : "Sextou! Encontre algo incrível para assistir hoje à noite."
           }
         }
       }
     },
-    "Premieres Soon" : {
-      "comment" : "Home feed section title: new series about to start",
+    "Friday. Popcorn. Movie. 🍿" : {
+      "comment" : "Weekly Friday notification title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bald neu"
+            "value" : "Freitag. Popcorn. Film. 🍿"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Νέες σειρές σύντομα"
+            "value" : "Παρασκευή. Ποπ κορν. Ταινία. 🍿"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrenos próximos"
+            "value" : "Viernes. Palomitas. Película. 🍿"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouvelles séries à venir"
+            "value" : "Vendredi. Pop-corn. Ciné. 🍿"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estreias em breve"
+            "value" : "Sexta. Pipoca. Filme. 🍿"
+          }
+        }
+      }
+    },
+    "Get a little reminder every Friday at 20:00." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine kleine Erinnerung jeden Freitag um 20:00 Uhr."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λάβε μια μικρή υπενθύμιση κάθε Παρασκευή στις 20:00."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe un pequeño recordatorio todos los viernes a las 20:00."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recevez un petit rappel chaque vendredi à 20 h."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receba um lembrete rapidinho toda sexta-feira às 20h."
+          }
+        }
+      }
+    },
+    "Got plans tonight? We’ve got movies. Open WatchNow." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon Pläne für heute Abend? Wir haben Filme. Öffne WatchNow."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχεις σχέδια για απόψε; Εμείς έχουμε ταινίες. Άνοιξε το WatchNow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes planes para esta noche? Tenemos películas. Abre WatchNow."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez prévu quelque chose ce soir ? Nous avons des films. Ouvrez WatchNow."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já tem planos para hoje à noite? Temos filmes. Abra o WatchNow."
+          }
+        }
+      }
+    },
+    "It’s movie night! 🍿" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist Filmabend! 🍿"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βραδιά ταινίας! 🍿"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Noche de cine! 🍿"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est soirée ciné ! 🍿"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É noite de cinema! 🍿"
+          }
+        }
+      }
+    },
+    "Let WatchNow help you find tonight’s movie." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WatchNow hilft dir, den passenden Film für heute Abend zu finden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άσε το WatchNow να σε βοηθήσει να βρεις την ταινία της βραδιάς."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja que WatchNow te ayude a encontrar la película ideal para esta noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez WatchNow vous aider à trouver le film idéal pour ce soir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe o WatchNow ajudar você a encontrar o filme ideal para hoje à noite."
+          }
+        }
+      }
+    },
+    "Lights off. Movie on. 🎬" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licht aus. Film ab. 🎬"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σβήνουν τα φώτα. Αρχίζει η ταινία. 🎬"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luces apagadas. ¡Que empiece la película! 🎬"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumières éteintes. Place au film ! 🎬"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luzes apagadas. Filme na tela! 🎬"
+          }
+        }
+      }
+    },
+    "Make tonight a movie night. Find something worth watching." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach heute Abend zum Filmabend. Finde einen Film, der sich lohnt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάνε απόψε βραδιά ταινίας. Βρες κάτι που αξίζει να δεις."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convierte esta noche en una noche de cine. Encuentra algo que valga la pena."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites de ce soir une soirée ciné. Trouvez un film qui en vaut la peine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transforme hoje à noite em uma noite de cinema. Encontre algo que valha a pena."
+          }
+        }
+      }
+    },
+    "Movie night plans?" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lust auf einen Filmabend?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχεις κανονίσει βραδιά ταινίας;"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Plan de cine para esta noche?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une soirée ciné en perspective ?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planos para uma noite de cinema?"
+          }
+        }
+      }
+    },
+    "Notifications are turned off for WatchNow in iOS Settings, so this reminder can’t be delivered." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen für WatchNow sind in den iOS-Einstellungen deaktiviert. Deshalb kann diese Erinnerung nicht zugestellt werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι γνωστοποιήσεις του WatchNow είναι απενεργοποιημένες στις Ρυθμίσεις του iOS, οπότε δεν μπορείς να λάβεις αυτή την υπενθύμιση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de WatchNow están desactivadas en los Ajustes de iOS, así que no puedes recibir este recordatorio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de WatchNow sont désactivées dans les Réglages iOS. Vous ne pouvez donc pas recevoir ce rappel."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do WatchNow estão desativadas nos Ajustes do iOS, então você não pode receber este lembrete."
+          }
+        }
+      }
+    },
+    "One movie. One great night. ✨" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Film. Ein großartiger Abend. ✨"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μία ταινία. Μία υπέροχη βραδιά. ✨"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una película. Una noche genial. ✨"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un film. Une belle soirée. ✨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um filme. Uma noite incrível. ✨"
+          }
+        }
+      }
+    },
+    "Open WatchNow and see what deserves your Friday night." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne WatchNow und sieh, was deinen Freitagabend verdient."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιξε το WatchNow και δες τι αξίζει την Παρασκευή σου."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre WatchNow y descubre qué merece tu noche de viernes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez WatchNow et voyez ce qui mérite votre vendredi soir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o WatchNow e veja o que merece a sua noite de sexta."
+          }
+        }
+      }
+    },
+    "Opens Movie Night when you tap the notification on Friday evening." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Filmabend, wenn du am Freitagabend auf die Mitteilung tippst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίγει τη Βραδιά ταινίας όταν πατήσεις τη γνωστοποίηση το βράδυ της Παρασκευής."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Noche de cine al tocar la notificación el viernes por la noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la Soirée ciné lorsque vous touchez la notification le vendredi soir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a Noite de cinema quando você toca na notificação na sexta à noite."
+          }
+        }
+      }
+    },
+    "Skip the endless scrolling. Find your next movie with WatchNow." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schluss mit endlosem Scrollen. Finde deinen nächsten Film mit WatchNow."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τέρμα το ατελείωτο σκρολάρισμα. Βρες την επόμενη ταινία σου με το WatchNow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvídate de deslizar sin parar. Encuentra tu próxima película con WatchNow."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fini le défilement sans fin. Trouvez votre prochain film avec WatchNow."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chega de rolar a tela sem parar. Encontre seu próximo filme com o WatchNow."
+          }
+        }
+      }
+    },
+    "The weekend starts here 🎥" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier beginnt das Wochenende 🎥"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Σαββατοκύριακο ξεκινά εδώ 🎥"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí empieza el fin de semana 🎥"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le week-end commence ici 🎥"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O fim de semana começa aqui 🎥"
+          }
+        }
+      }
+    },
+    "There might be something in there you’ve been meaning to watch." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht findest du dort etwas, das du schon lange sehen wolltest."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ίσως υπάρχει εκεί κάτι που ήθελες εδώ και καιρό να δεις."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quizá haya algo ahí que llevas tiempo queriendo ver."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a peut-être quelque chose là-dedans que vous vouliez voir depuis longtemps."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talvez tenha algo por lá que você já queria assistir há tempos."
+          }
+        }
+      }
+    },
+    "Weekly Movie Night Reminder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentliche Erinnerung an den Filmabend"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εβδομαδιαία υπενθύμιση για βραδιά ταινίας"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio semanal de noche de cine"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel hebdomadaire pour la soirée ciné"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete semanal para a noite de cinema"
+          }
+        }
+      }
+    },
+    "What’s on tonight? 🎬" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was läuft heute Abend? 🎬"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι θα δούμε απόψε; 🎬"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué vemos esta noche? 🎬"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On regarde quoi ce soir ? 🎬"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que vamos assistir hoje? 🎬"
+          }
+        }
+      }
+    },
+    "Your couch is calling 🛋️" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Sofa ruft 🛋️"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο καναπές σε καλεί 🛋️"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sofá te llama 🛋️"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre canapé vous appelle 🛋️"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu sofá está chamando 🛋️"
+          }
+        }
+      }
+    },
+    "Your next favorite movie might be one swipe away." : {
+      "comment" : "Weekly Friday notification body",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein nächster Lieblingsfilm ist vielleicht einen Swipe entfernt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η επόμενη αγαπημένη σου ταινία ίσως απέχει ένα swipe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima película favorita puede estar a un deslizamiento de distancia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre prochain film préféré est peut-être à portée de swipe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu próximo filme favorito pode estar a um deslize de distância."
+          }
+        }
+      }
+    },
+    "Your watchlist misses you 👀" : {
+      "comment" : "Weekly Friday notification title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Merkliste wartet auf dich 👀"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η λίστα σου σε περιμένει 👀"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lista te espera 👀"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre liste vous attend 👀"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua lista está esperando por você 👀"
           }
         }
       }
@@ -896,6 +1557,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%@, rated %@" : {
+      "comment" : "Accessibility, Movie Night result poster: title and rating",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, rated %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, bewertet mit %2$@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, βαθμολογία %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, puntuación de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, note de %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nota %2$@"
           }
         }
       }
@@ -3756,6 +4458,7 @@
     },
     "Also kept" : {
       "comment" : "Movie Night results: other films the single player kept",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5076,6 +5779,7 @@
     },
     "Closest calls" : {
       "comment" : "Movie Night results with no match: the films that came closest",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5313,6 +6017,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em breve"
+          }
+        }
+      }
+    },
+    "Coming to Digital" : {
+      "comment" : "Home feed section title: films about to be released to stream or rent at home",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bald digital"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύντομα σε ψηφιακή διάθεση"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximamente en digital"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bientôt en VOD"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em breve no digital"
           }
         }
       }
@@ -6502,6 +7241,7 @@
     },
     "Everyone also liked" : {
       "comment" : "Movie Night results: other films every player kept",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6535,7 +7275,78 @@
         }
       }
     },
+    "Everyone kept %lld titles. Tap any to explore." : {
+      "comment" : "Movie Night results, three or more players: number of shared films",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle haben %lld Titel behalten. Tippt auf einen, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι κρατήσατε %lld τίτλους. Πατήστε σε οποιονδήποτε για να τον δείτε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos eligieron %lld títulos. Toca cualquiera para explorarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le monde a gardé %lld titres. Touchez-en un pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo mundo curtiu %lld títulos. Toque em qualquer um para explorar."
+          }
+        }
+      }
+    },
+    "Everyone kept this one. Tap it to explore." : {
+      "comment" : "Movie Night results, three or more players with a single shared film",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen haben alle behalten. Tippt darauf, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι κρατήσατε αυτόν τον τίτλο. Πατήστε τον για να τον εξερευνήσετε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos eligieron esta. Tócala para explorarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le monde a gardé celui-ci. Touchez-le pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo mundo curtiu este. Toque nele para explorar."
+          }
+        }
+      }
+    },
     "Everyone wants to watch this one." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8274,7 +9085,43 @@
         }
       }
     },
+    "It's %@!" : {
+      "comment" : "Movie Night: announced when Pick a Movie lands on a film",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute läuft %@!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απόψε βλέπουμε %@!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Esta noche: %@!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce sera %@ !"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vai ser %@!"
+          }
+        }
+      }
+    },
     "It's a match!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8822,6 +9669,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Curtido. Toque para remover do seu perfil de gosto."
+          }
+        }
+      }
+    },
+    "Limited Series" : {
+      "comment" : "Home feed section title: miniseries, a single season with an ending",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miniserien"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μίνι σειρές"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miniseries"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini-séries"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minisséries"
           }
         }
       }
@@ -9462,6 +10344,7 @@
     },
     "Most Watched" : {
       "comment" : "Home feed section title",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9493,8 +10376,7 @@
             "value" : "Mais assistidos"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "Move" : {
       "localizations" : {
@@ -10256,6 +11138,41 @@
         }
       }
     },
+    "New on Your Services" : {
+      "comment" : "Home feed section title: recent films included with the streaming services the user has",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu bei deinen Diensten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα στις υπηρεσίες σου"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en tus plataformas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés sur vos services"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades nos seus serviços"
+          }
+        }
+      }
+    },
     "New season" : {
       "comment" : "A season with no name, in a reminder\nWhat's New card label",
       "localizations" : {
@@ -10287,6 +11204,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nova temporada"
+          }
+        }
+      }
+    },
+    "New to Streaming" : {
+      "comment" : "Home feed section title: recent films included with any streaming subscription",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu im Streaming"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα στο streaming"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en streaming"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés en streaming"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades no streaming"
           }
         }
       }
@@ -10918,6 +11870,7 @@
       }
     },
     "No unanimous pick" : {
+      "comment" : "Movie Night results: nobody kept the same film",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10952,6 +11905,7 @@
       }
     },
     "Nobody landed on the same title — here's what came closest, or deal a fresh round." : {
+      "comment" : "Movie Night results with no match: explanation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12162,6 +13116,7 @@
       }
     },
     "Opens details" : {
+      "comment" : "Accessibility hint on a Movie Night result poster",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12439,6 +13394,42 @@
         }
       }
     },
+    "Pick a Movie" : {
+      "comment" : "A button to choose a movie from the list.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film auswählen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάλεξε μια ταινία"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una película"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un film"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher um filme"
+          }
+        }
+      }
+    },
     "Pick the services you subscribe to and Watchnow will tell you when a saved title lands on one." : {
       "localizations" : {
         "de" : {
@@ -12469,6 +13460,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha os serviços que você assina e o Watchnow avisa quando um título salvo chegar a um deles."
+          }
+        }
+      }
+    },
+    "Picking…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl läuft …"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γίνεται επιλογή…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eligiendo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choix en cours…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhendo…"
           }
         }
       }
@@ -12712,6 +13737,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estreia em %@."
+          }
+        }
+      }
+    },
+    "Premieres Soon" : {
+      "comment" : "Home feed section title: new series about to start",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bald neu"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέες σειρές σύντομα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrenos próximos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelles séries à venir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estreias em breve"
           }
         }
       }
@@ -17883,6 +18943,7 @@
       }
     },
     "Top of the titles you kept." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18467,6 +19528,7 @@
       }
     },
     "View details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19697,6 +20759,146 @@
         }
       }
     },
+    "You both kept %lld titles. Tap any to explore." : {
+      "comment" : "Movie Night results, two players: number of shared films",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr beide habt %lld Titel behalten. Tippt auf einen, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατήσατε και οι δύο %lld τίτλους. Πατήστε σε οποιονδήποτε για να τον δείτε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos eligieron %lld títulos. Toca cualquiera para explorarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez tous les deux gardé %lld titres. Touchez-en un pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocês dois curtiram %lld títulos. Toque em qualquer um para explorar."
+          }
+        }
+      }
+    },
+    "You both kept this one. Tap it to explore." : {
+      "comment" : "Movie Night results, two players with a single shared film",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen habt ihr beide behalten. Tippt darauf, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατήσατε και οι δύο αυτόν τον τίτλο. Πατήστε τον για να τον εξερευνήσετε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos eligieron esta. Tócala para explorarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez tous les deux gardé celui-ci. Touchez-le pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocês dois curtiram este. Toque nele para explorar."
+          }
+        }
+      }
+    },
+    "You kept %lld titles. Tap any to explore." : {
+      "comment" : "Movie Night results, solo player: number of kept films",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %lld Titel behalten. Tippe auf einen, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτησες %lld τίτλους. Πάτα σε οποιονδήποτε για να τον δεις."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegiste %lld títulos. Toca cualquiera para explorarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez gardé %lld titres. Touchez-en un pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você curtiu %lld títulos. Toque em qualquer um para explorar."
+          }
+        }
+      }
+    },
+    "You kept this one. Tap it to explore." : {
+      "comment" : "Movie Night results, solo player with a single kept film",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen hast du behalten. Tippe darauf, um mehr zu erfahren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτησες αυτόν τον τίτλο. Πάτα τον για να τον εξερευνήσεις."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegiste esta. Tócala para explorarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez gardé celui-ci. Touchez-le pour l’explorer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você curtiu este. Toque nele para explorar."
+          }
+        }
+      }
+    },
     "You might also like" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19800,7 +21002,43 @@
         }
       }
     },
+    "Your Matches Tonight" : {
+      "comment" : "Movie Night results: heading above the films everyone kept",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Treffer des Abends"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι επιλογές της βραδιάς"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las coincidencias de esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos matchs de ce soir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus matches de hoje"
+          }
+        }
+      }
+    },
     "Your pick tonight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19903,5 +21141,5 @@
       }
     }
   },
-  "version" : "1.0"
+  "version" : "1.1"
 }

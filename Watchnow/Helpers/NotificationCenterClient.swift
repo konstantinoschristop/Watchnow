@@ -26,6 +26,14 @@ protocol NotificationCenterClient: Sendable {
     func authorizationStatus() async -> UNAuthorizationStatus
     func pending() async -> [PendingRequest]
     func add(_ alert: PlannedAlert) async throws
+    /// A one-shot request that fires the next time the calendar matches
+    /// `matching` (e.g. weekday + hour + minute, no date). Used by the weekly
+    /// Movie Night reminder, which has no `PlannedAlert` to plan.
+    func addOneShot(identifier: String,
+                    title: String,
+                    body: String,
+                    userInfo: [String: String],
+                    matching: DateComponents) async throws
     func removePending(identifiers: [String]) async
 }
 
@@ -71,6 +79,23 @@ struct LiveNotificationCenterClient: NotificationCenterClient {
             content: content,
             trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
 
+        try await center.add(request)
+    }
+
+    func addOneShot(identifier: String,
+                    title: String,
+                    body: String,
+                    userInfo: [String: String],
+                    matching: DateComponents) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        content.userInfo = userInfo
+        let request = UNNotificationRequest(
+            identifier: identifier,
+            content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: matching, repeats: false))
         try await center.add(request)
     }
 

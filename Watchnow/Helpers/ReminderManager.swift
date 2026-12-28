@@ -329,6 +329,12 @@ final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelega
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound, .list])
+
+        // The Friday reminder was just delivered, so it is no longer pending:
+        // line up the next one now, with fresh copy.
+        if notification.request.identifier == WeeklyMovieNightReminder.identifier {
+            Task { @MainActor in await WeeklyMovieNightReminder.reconcile() }
+        }
     }
 
     /// Called when the user taps a notification (banner or notification
@@ -339,6 +345,15 @@ final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelega
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let userInfo = response.notification.request.content.userInfo
+
+        // The Friday reminder opens Movie Night, and — whether the app was
+        // dead, backgrounded or open — queues the following Friday.
+        if WeeklyMovieNightReminder.isMovieNightRoute(userInfo: userInfo) {
+            Task { @MainActor in
+                DeepLinkRouter.shared.openMovieNight()
+                await WeeklyMovieNightReminder.reconcile()
+            }
+        }
         if let deeplink = DeepLinkRouter.decode(userInfo: userInfo) {
             Task { @MainActor in
                 DeepLinkRouter.shared.handle(deeplink)

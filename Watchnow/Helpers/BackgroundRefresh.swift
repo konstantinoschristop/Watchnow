@@ -88,6 +88,9 @@ enum BackgroundRefresh {
 
         let work = Task { @MainActor in
             await WatchlistChangeMonitor.syncIfNeeded()
+            // A free chance to line up the next Friday reminder if the app
+            // hasn't been opened since the last one fired.
+            await WeeklyMovieNightReminder.reconcile()
             return await replan()
         }
 

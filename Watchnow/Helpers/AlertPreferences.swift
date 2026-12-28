@@ -116,6 +116,21 @@ enum AlertPreferences {
     @UserDefault("alertsDidShowPermissionExplainer", defaultValue: false)
     static var didShowPermissionExplainer: Bool
 
+    // MARK: - Weekly Movie Night reminder
+
+    /// "Remind me every Friday at 20:00." Off until the user says so —
+    /// having granted notification permission for episode alerts is not
+    /// consent to this. Device-local, like the permission it depends on:
+    /// iOS grants notifications per device, so a switch that synced would
+    /// turn the reminder "on" on a device that was never asked.
+    @UserDefault("weeklyMovieNightReminderEnabled", defaultValue: false)
+    static var weeklyMovieNightReminderEnabled: Bool
+
+    /// Index of the copy the last scheduled reminder used, so the next one
+    /// can differ.
+    @UserDefault("weeklyMovieNightLastVariation", defaultValue: nil)
+    static var weeklyMovieNightLastVariation: Int?
+
     // MARK: - Reset
 
     /// Wipe everything — debug tooling and tests only.
@@ -125,5 +140,7 @@ enum AlertPreferences {
         optedOutIDs = []
         notifiedChangeIDs = []
         didShowPermissionExplainer = false
+        weeklyMovieNightReminderEnabled = false
+        weeklyMovieNightLastVariation = nil
     }
 }

@@ -72,6 +72,8 @@ struct ContentView: View {
     /// Opens straight into Movie Night when the app is launched with
     /// `-MovieNightDemo` (e.g. `simctl launch … --args -MovieNightDemo`).
     /// Inert without the argument, so it never affects a normal launch.
+    /// Also what the Friday reminder presents: it is the same Movie Night
+    /// cover, so there is still exactly one entry point from the root.
     @State private var movieNightDemo = CommandLine.arguments.contains("-MovieNightDemo")
 
     enum AppTab: Hashable {
@@ -110,6 +112,14 @@ struct ContentView: View {
         .onChange(of: router.pending) { _, pending in
             applyDeepLink(pending)
         }
+        // The Friday reminder. Consumed on appear as well as on change: a
+        // tap that cold-launches the app sets the flag before this view
+        // exists, and `onChange` never fires for a value that was already
+        // there. Held back while onboarding is up, then picked up when it
+        // closes.
+        .onChange(of: router.movieNightRequested) { _, _ in openRequestedMovieNight() }
+        .onChange(of: onboarding.isPresented) { _, _ in openRequestedMovieNight() }
+        .onAppear { openRequestedMovieNight() }
         .fullScreenCover(isPresented: $movieNightDemo) {
             MovieNightView()
         }
@@ -148,12 +158,14 @@ struct ContentView: View {
             // and the alert plan is only as good as what that sync learned.
             await whatsNew.checkOnLaunch()
             await BackgroundRefresh.runForegroundPass()
+            await WeeklyMovieNightReminder.reconcile()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task {
                     await whatsNew.checkOnLaunch()
                     await BackgroundRefresh.runForegroundPass()
+                    await WeeklyMovieNightReminder.reconcile()
                 }
             }
         }
@@ -184,6 +196,24 @@ struct ContentView: View {
     }
 
     // MARK: - Deeplink handling
+
+    /// Presents Movie Night for a tapped Friday reminder: the tab it belongs
+    /// to underneath, any sheet out of the way, then the existing cover.
+    private func openRequestedMovieNight() {
+        guard router.movieNightRequested, !onboarding.isPresented else { return }
+        router.movieNightRequested = false
+
+        selectedTab = .movies
+        let sheetWasUp = settingsPresented || whatsNew.isPresented
+        settingsPresented = false
+        whatsNew.isPresented = false
+
+        Task { @MainActor in
+            // A cover can't be raised in the same turn a sheet is dismissed.
+            if sheetWasUp { try? await Task.sleep(for: .milliseconds(450)) }
+            movieNightDemo = true
+        }
+    }
 
     private func applyDeepLink(_ deeplink: DeepLink?) {
         guard let deeplink else { return }

@@ -26,6 +26,10 @@ struct WatchnowApp: App {
         // happens to have the app open.
         UNUserNotificationCenter.current().delegate = NotificationCenterDelegate.shared
 
+        // Keep the Friday reminder at 20:00 local when the clock or timezone
+        // changes under a running app.
+        WeeklyMovieNightReminder.startObservingClockChanges()
+
         // Begin mirroring the watchlist / folders / Movie Night prefs to
         // iCloud and reconcile with any data already in the user's account.
         CloudSync.start()

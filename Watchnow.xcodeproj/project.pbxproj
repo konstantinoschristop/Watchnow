@@ -136,6 +136,7 @@
 		FE1D0A07000000000000FB07 /* ReviewRequestManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A07000000000000FA07 /* ReviewRequestManager.swift */; };
 		FE1D0A08000000000000FB08 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A08000000000000FA08 /* ReminderManager.swift */; };
 		FE1D0A09000000000000FB09 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A09000000000000FA09 /* DeepLinkRouter.swift */; };
+		C0DE0A01000000000000FB01 /* WeeklyMovieNightReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0A01000000000000FA01 /* WeeklyMovieNightReminder.swift */; };
 		FE1D0A0A000000000000FB0A /* ShimmerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A0A000000000000FA0A /* ShimmerView.swift */; };
 		FE1D0A0B000000000000FB0B /* ListSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A0B000000000000FA0B /* ListSection.swift */; };
 		FE1D0A0C000000000000FB0C /* PersonCombinedCreditsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A0C000000000000FA0C /* PersonCombinedCreditsResponse.swift */; };
@@ -160,6 +161,7 @@
 		FE1D0A3B000000000000FB3B /* SettingsDebugSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A3B000000000000FA3B /* SettingsDebugSection.swift */; };
 		FE1D0A3C000000000000FB3C /* AlertPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A3C000000000000FA3C /* AlertPlannerTests.swift */; };
 		FE1D0A3D000000000000FB3D /* WatchedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A3D000000000000FA3D /* WatchedStore.swift */; };
+		C0DE0A02000000000000FB02 /* WeeklyMovieNightReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0A02000000000000FA02 /* WeeklyMovieNightReminderTests.swift */; };
 		FE1D0A40000000000000FB40 /* StreamingProviderCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A40000000000000FA40 /* StreamingProviderCatalog.swift */; };
 		FE1D0A41000000000000FB41 /* OnboardingGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A41000000000000FA41 /* OnboardingGate.swift */; };
 		FE1D0A42000000000000FB42 /* OnboardingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1D0A42000000000000FA42 /* OnboardingState.swift */; };
@@ -340,6 +342,7 @@
 		FE1D0A22000000000000FA22 /* KeywordStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordStore.swift; sourceTree = "<group>"; };
 		FE1D0A23000000000000FA23 /* KeywordEnricher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordEnricher.swift; sourceTree = "<group>"; };
 		FE1D0A30000000000000FA30 /* AlertPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertPreferences.swift; sourceTree = "<group>"; };
+		C0DE0A01000000000000FA01 /* WeeklyMovieNightReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyMovieNightReminder.swift; sourceTree = "<group>"; };
 		FE1D0A31000000000000FA31 /* AutoAlertPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoAlertPolicy.swift; sourceTree = "<group>"; };
 		FE1D0A32000000000000FA32 /* NotificationPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermission.swift; sourceTree = "<group>"; };
 		FE1D0A33000000000000FA33 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -364,6 +367,7 @@
 		FE1D0A48000000000000FA48 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
 		FE1D0A49000000000000FA49 /* ReviewPromptPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptPolicy.swift; sourceTree = "<group>"; };
 		FE1D0A4A000000000000FA4A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		C0DE0A02000000000000FA02 /* WeeklyMovieNightReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyMovieNightReminderTests.swift; sourceTree = "<group>"; };
 		FE1D0A4B000000000000FA4B /* ReviewPromptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptTests.swift; sourceTree = "<group>"; };
 		FE1D0A4C000000000000FA4C /* BrandColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandColors.swift; sourceTree = "<group>"; };
 		FE1D0A4D000000000000FA4D /* OnboardingMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMotion.swift; sourceTree = "<group>"; };
@@ -706,6 +710,7 @@
 			isa = PBXGroup;
 			children = (
 				8AE787E42E8966E000A6FF50 /* ContentMainView.swift */,
+				C0DE0A01000000000000FA01 /* WeeklyMovieNightReminder.swift */,
 			);
 			path = MainListView;
 			sourceTree = "<group>";
@@ -753,6 +758,7 @@
 			children = (
 				EE94209728A997CE00577629 /* SeasonsView */,
 				EE95CF3228BB84FD000E97B6 /* DetailsView.swift */,
+				C0DE0A02000000000000FA02 /* WeeklyMovieNightReminderTests.swift */,
 				EE95CF3428BB852C000E97B6 /* GenresView.swift */,
 				EE67247927B9876400B8F8E8 /* CastView.swift */,
 				EE93A1E528BFE86300F5B1E6 /* AdditionalInfoView.swift */,
@@ -1106,6 +1112,7 @@
 			isa = PBXTargetDependency;
 			target = 8A981D4E26B5AF1000993232 /* Watchnow */;
 			targetProxy = AB10C018000000000000F018 /* PBXContainerItemProxy */;
+				C0DE0A01000000000000FB01 /* WeeklyMovieNightReminder.swift in Sources */,
 		};
 /* End PBXTargetDependency section */
 
@@ -1158,6 +1165,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				C0DE0A02000000000000FB02 /* WeeklyMovieNightReminderTests.swift in Sources */,
 				DEVELOPMENT_TEAM = YC87BA998K;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

@@ -24,10 +24,20 @@ final class DeepLinkRouter: ObservableObject {
 
     @Published var pending: DeepLink?
 
+    /// Set when something asks for Movie Night itself (the Friday reminder).
+    /// A flag rather than a `DeepLink`, which always names a title. The root
+    /// view consumes it — on appear as well as on change, because a tap that
+    /// launches the app lands here before any view exists to observe it.
+    @Published var movieNightRequested = false
+
     private init() {}
 
     func handle(_ deeplink: DeepLink) {
         pending = deeplink
+    }
+
+    func openMovieNight() {
+        movieNightRequested = true
     }
 
     /// Decode a userInfo dictionary from a `UNNotificationContent` into a

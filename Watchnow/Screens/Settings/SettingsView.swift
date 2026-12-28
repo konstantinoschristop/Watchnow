@@ -29,6 +29,11 @@ struct SettingsView: View {
     /// the same shape as `isReminderOn` and `isLiked` on the details screen.
     @State private var episodeAlerts = true
     @State private var streamingAlerts = true
+    /// The Friday reminder's stored preference. Shown as on only while iOS
+    /// would actually deliver it, so a user who later turns notifications off
+    /// in iOS Settings sees an honest switch — and finds it on again, without
+    /// having to re-choose, if they turn them back on.
+    @State private var weeklyReminder = false
 
     @State private var providers: [WatchProvider] = []
     @State private var selectedProviderIDs: Set<Int> = []
@@ -56,6 +61,7 @@ struct SettingsView: View {
         .task {
             episodeAlerts = AlertPreferences.episodeAlertsEnabled
             streamingAlerts = AlertPreferences.streamingAlertsEnabled
+            weeklyReminder = AlertPreferences.weeklyMovieNightReminderEnabled
             selectedProviderIDs = Set(StreamingPreferences.providerIDs)
             await permission.refreshStatus()
             providers = await StreamingProviderCatalog.load(
@@ -79,11 +85,53 @@ struct SettingsView: View {
             Toggle("Now streaming alerts", isOn: $streamingAlerts)
                 .accessibilityHint("Tells you when a saved title lands on a service you have")
 
+            weeklyReminderToggle
+
             permissionRow
         } header: {
             Text("Alerts")
         } footer: {
             Text(alertsFooter)
+        }
+    }
+
+    private var weeklyReminderIsOn: Binding<Bool> {
+        Binding(
+            get: { weeklyReminder && permission.isAuthorized },
+            set: { newValue in
+                weeklyReminder = newValue
+                Task {
+                    let result = await WeeklyMovieNightReminder.setEnabled(newValue)
+                    await permission.refreshStatus()
+                    // A refusal puts the switch back; the row below says why.
+                    weeklyReminder = result == .enabled
+                }
+            }
+        )
+    }
+
+    /// Opt-in, and separate from the alert switches above: it is not about a
+    /// title the user saved, and having allowed notifications for those is
+    /// not consent to a weekly nudge.
+    @ViewBuilder
+    private var weeklyReminderToggle: some View {
+        Toggle(isOn: weeklyReminderIsOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Weekly Movie Night Reminder")
+                Text("Get a little reminder every Friday at 20:00.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityHint("Opens Movie Night when you tap the notification on Friday evening.")
+
+        // Denied in iOS Settings: say so, and the "Open iOS Settings" row
+        // below is the way there. (Not yet asked is handled by the switch
+        // itself — flipping it is what raises the system prompt.)
+        if permission.status == .denied {
+            Text("Notifications are turned off for WatchNow in iOS Settings, so this reminder can’t be delivered.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 
