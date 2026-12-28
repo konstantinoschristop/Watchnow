@@ -28,9 +28,14 @@ struct ReviewsView: View {
     let reviews: [Reviews]
     private let inlineLimit = 10
 
+    /// Clipped to its column when the details page is in two, on iPhone Duo.
+    @Environment(\.clipsCarouselsToColumn) private var clipsToColumn
     @State private var isAllPresented = false
     @State private var isReviewPresented = false
     @State private var selectedReview: Reviews?
+
+    /// Wider than any iPhone, so only iPhone Duo's inner display.
+    private static let twoUpWidth: CGFloat = 600
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -46,9 +51,12 @@ struct ReviewsView: View {
                             isReviewPresented = true
                         }
                         // A single review takes the full width; otherwise
-                        // the next one peeks in from the edge.
+                        // the next one peeks in from the edge. Where a review
+                        // at that width would stretch — iPhone Duo's inner
+                        // display — two share it, side by side.
                         .containerRelativeFrame(.horizontal) { length, _ in
-                            reviews.count == 1 ? length - 32 : length * 0.82
+                            if length > Self.twoUpWidth { return (length - 32 - 12) / 2 }
+                            return reviews.count == 1 ? length - 32 : length * 0.82
                         }
                         .carouselDepth()
                     }
@@ -58,7 +66,7 @@ struct ReviewsView: View {
                 .padding(.vertical, 6)
             }
             .scrollTargetBehavior(.viewAligned)
-            .scrollClipDisabled()
+            .scrollClipDisabled(!clipsToColumn)
         }
         .sheet(isPresented: $isAllPresented) {
             AllReviewsSheet(reviews: reviews)

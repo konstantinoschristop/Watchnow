@@ -58,6 +58,10 @@ struct MenuFeaturedView<Content: View>: View {
     /// container itself and hands the number down.
     var containerHeight: CGFloat? = nil
 
+    /// iPhone Duo's side column, which the hero's art runs under while its
+    /// copy keeps clear. Empty on every other iPhone.
+    var sideColumn = SideColumnInsets()
+
     /// The colour of the page under the hero, which on a light page meets
     /// the picture on a rounded edge (`pageEdge`) and has to match exactly.
     var pageColor: Color = Color(.background)
@@ -425,6 +429,15 @@ struct MenuFeaturedView<Content: View>: View {
                 .frame(maxHeight: .infinity, alignment: .top)
 
             LinearGradient(stops: easeIn + foot, startPoint: .top, endPoint: .bottom)
+
+            // On iPhone Duo the status bar sits in the side column, over the
+            // art: the same shade as at the top, down that edge instead.
+            if sideColumn.trailing > 0 {
+                LinearGradient(colors: [.black.opacity(0.55), .black.opacity(0.15), .clear],
+                               startPoint: .trailing, endPoint: .leading)
+                    .frame(width: sideColumn.trailing * 2)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
     }
 
@@ -530,6 +543,7 @@ struct MenuFeaturedView<Content: View>: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, copyLift)
+        .sideColumnPadding(sideColumn)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .visualEffect { content, geometry in
             let scrolled = max(0, -geometry.frame(in: .scrollView(axis: .vertical)).minY)

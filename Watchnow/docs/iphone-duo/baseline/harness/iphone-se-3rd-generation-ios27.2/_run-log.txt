@@ -1,0 +1,78 @@
+[   9.5s] launched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[   9.5s] ── flow onboarding
+[  18.4s] captured 01-onboarding-1-welcome (39 elements, 7.7s)
+[  29.5s] captured 01-onboarding-2-services (95 elements, 7.8s)
+[  49.2s] 01-onboarding-3-loved: 1 element(s) never stop changing; masked in the fingerprint
+[  52.6s] captured 01-onboarding-3-loved (94 elements, 19.7s)
+[  72.0s] 01-onboarding-4-save: 1 element(s) never stop changing; masked in the fingerprint
+[  75.9s] captured 01-onboarding-4-save (94 elements, 20.2s)
+[  94.9s] 01-onboarding-5-finish: 1 element(s) never stop changing; masked in the fingerprint
+[  98.2s] captured 01-onboarding-5-finish (30 elements, 19.2s)
+[ 108.9s] captured 01-onboarding-6-notification-explainer (31 elements, 7.4s)
+[ 119.6s] captured 01-onboarding-7-watchlist-empty (63 elements, 7.3s)
+[ 119.7s] flow onboarding: OK
+[ 120.0s] onboarding phase finished
+[   7.4s] launched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[   7.6s] ── flow launch
+[   9.9s] flow launch: OK
+[  10.3s] ── flow movies
+[  20.2s] hero paused on slide 1 of 5
+[  29.3s] captured 02-movies-1-top (339 elements, 8.4s)
+[  42.0s] captured 02-movies-2-scrolled (551 elements, 8.7s)
+[  42.1s] flow movies: OK
+[  42.3s] ── flow provider-browse
+[  57.3s] opening 'Explore all of Netflix, 4,912 titles'
+[  63.5s] hero paused on slide 1 of 6
+[  71.6s] captured 03-provider-1-top (195 elements, 7.7s)
+[  83.3s] captured 03-provider-2-scrolled (231 elements, 7.7s)
+[  86.9s] flow provider-browse: OK
+[  87.3s] ── flow movie-night
+[ 104.4s] captured 04-movienight-1-setup (122 elements, 8.0s)
+[ 116.6s] captured 04-movienight-2-swipe (58 elements, 8.5s)
+[ 138.4s] captured 04-movienight-3-handoff (26 elements, 5.6s)
+[ 165.8s] captured 04-movienight-4-match (70 elements, 7.9s)
+[ 169.1s] flow movie-night: OK
+[ 169.3s] ── flow series
+[ 176.7s] hero paused on slide 1 of 5
+[ 185.2s] captured 05-series-1-top (320 elements, 8.2s)
+[ 197.4s] captured 05-series-2-scrolled (532 elements, 8.4s)
+[ 197.6s] flow series: OK
+[ 197.8s] ── flow search
+[ 218.6s] 06-search-1-start: 19 element(s) never stop changing; masked in the fingerprint
+[ 222.0s] captured 06-search-1-start (173 elements, 19.6s)
+[ 238.9s] captured 06-search-2-results (191 elements, 7.6s)
+[ 240.8s] flow search: OK
+[ 241.0s] ── flow watchlist
+[ 245.8s] watchlist layout already Grid
+[ 261.4s] captured 07-watchlist-1-grid (252 elements, 7.9s)
+[ 270.3s] captured 07-watchlist-2-view-options (47 elements, 5.0s)
+[ 281.4s] captured 07-watchlist-3-folder-menu (42 elements, 5.1s)
+[ 299.0s] captured 07-watchlist-4-folder-family (113 elements, 7.5s)
+[ 323.2s] captured 07-watchlist-5-provider-netflix (151 elements, 7.6s)
+[ 350.7s] captured 07-watchlist-6-browse (261 elements, 7.8s)
+[ 362.2s] captured 07-watchlist-7-browse-scrolled (262 elements, 7.9s)
+[ 376.1s] flow watchlist: OK
+[ 376.2s] ── flow details
+[ 382.0s] watchlist layout already Grid
+[ 395.7s] opening watchlist item 'The Shawshank Redemption, Movie, 1994, rated 8.7, streaming '
+[ 407.8s] captured 08-details-movie-top (258 elements, 8.0s)
+[ 419.7s] captured 08-details-movie-scrolled (259 elements, 7.9s)
+[ 448.1s] captured 08-details-movie-cast-sheet (79 elements, 7.9s)
+[ 452.0s] sheet closed: pull from 10% down
+[ 460.2s] opening watchlist item 'The Lord of the Rings: The Rings of Power, Series, 2022, rat'
+[ 472.2s] captured 08-details-series-top (302 elements, 8.0s)
+[ 483.8s] captured 08-details-series-scrolled (303 elements, 8.0s)
+[ 503.7s] captured 08-details-series-seasons-sheet (99 elements, 7.7s)
+[ 508.0s] sheet closed: pull from 10% down
+[ 511.9s] flow details: OK
+[ 512.0s] ── flow settings
+[ 527.4s] captured 09-settings-1-top (146 elements, 7.6s)
+[ 538.7s] captured 09-settings-2-scrolled (118 elements, 7.5s)
+[ 540.6s] flow settings: OK
+[ 540.7s] ── flow whats-new
+[ 549.3s] relaunched -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[ 567.9s] bench: Filed 4 of 4 through the real store.
+[ 587.4s] captured 10-whatsnew-1-briefing (64 elements, 7.6s)
+[ 597.2s] relaunched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[ 598.0s] flow whats-new: OK
+[ 598.4s] tour finished

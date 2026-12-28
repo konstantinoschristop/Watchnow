@@ -89,6 +89,8 @@ struct DetailsHeroView: View {
     private let bottomPadding: CGFloat = actionOverlap + 14
     private let fadeHeight: CGFloat = 64
 
+    /// Clipped to its column when the details page is in two, on iPhone Duo.
+    @Environment(\.clipsCarouselsToColumn) private var clipsToColumn
     @State private var copyShown = false
     @State private var heroWidth: CGFloat = 0
 
@@ -601,7 +603,7 @@ struct DetailsHeroView: View {
         }
         // The pills scroll sideways inside a page that scrolls down; without
         // this they'd also clip their own shadow.
-        .scrollClipDisabled()
+        .scrollClipDisabled(!clipsToColumn)
     }
 }
 

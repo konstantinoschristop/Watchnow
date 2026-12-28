@@ -47,6 +47,8 @@ struct CastView: View {
     let currentTitleID: Int?
     private let inlineLimit = 12
 
+    /// Clipped to its column when the details page is in two, on iPhone Duo.
+    @Environment(\.clipsCarouselsToColumn) private var clipsToColumn
     @State private var showAll = false
 
     init(cast: [Cast]?, crew: [CrewCredit] = [], currentTitleID: Int? = nil) {
@@ -91,7 +93,7 @@ struct CastView: View {
             }
             .scrollTargetBehavior(.viewAligned)
             // Room for the card shadows, which a scroll view would clip.
-            .scrollClipDisabled()
+            .scrollClipDisabled(!clipsToColumn)
         }
         .sheet(isPresented: $showAll) {
             CastSheet(cast: cast, crew: crew, currentTitleID: currentTitleID)

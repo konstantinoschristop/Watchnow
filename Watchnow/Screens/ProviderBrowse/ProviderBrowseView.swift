@@ -47,6 +47,9 @@ struct ProviderBrowseView: View {
     /// to the view model itself, so a keystroke re-renders the field, not
     /// the screen.
     @State private var searchQuery = ""
+    /// iPhone Duo's side column is beside the page: the Top 10 row stops at
+    /// it rather than sliding its posters under the column's buttons.
+    @State private var hasSideColumn = false
 
     /// Flexible columns between these widths: three across an iPhone in
     /// portrait, more wherever there's room.
@@ -80,10 +83,11 @@ struct ProviderBrowseView: View {
         // details screen's, and a reader inside that scope sees no inset.
         GeometryReader { proxy in
             let topInset = proxy.safeAreaInsets.top
+            let sideColumn = SideColumnInsets(proxy.safeAreaInsets)
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    hero
+                    hero(sideColumn: sideColumn)
                         // The filter bar opens with a spacer the height of the
                         // bars, which it needs once it pins under them. Until
                         // then the spacer lies over the hero's foot instead of
@@ -93,8 +97,9 @@ struct ProviderBrowseView: View {
 
                     Section {
                         content(minSearchHeight: proxy.size.height)
+                            .sideColumnPadding(sideColumn)
                     } header: {
-                        filterBar(topInset: topInset)
+                        filterBar(topInset: topInset, sideColumn: sideColumn)
                     }
                 }
             }
@@ -116,10 +121,17 @@ struct ProviderBrowseView: View {
                 }
             }
             .ignoresSafeArea(edges: .top)
+            // On iPhone Duo the page runs under the side column, so the hero
+            // fills the screen edge to edge, as on the Movies tab; the filters
+            // and the grid pad themselves back out of it.
+            .ignoresSafeArea(edges: sideColumn.edges)
             // The hero shades the bars itself, and once it's gone the pinned
             // filter bar's material does. The soft edge effect on top of
             // either only frosts what's already legible.
             .modifier(TopScrollEdgeEffectHidden(hidden: true))
+            .onChange(of: sideColumn.isPresent, initial: true) { _, present in
+                hasSideColumn = present
+            }
         }
         .background { ambientGlow }
         // The hero shows through the bars; once it's gone, the pinned filter
@@ -186,7 +198,7 @@ struct ProviderBrowseView: View {
     /// headers read as one design. The service sits in the badge, where a
     /// tap switches to another.
     @ViewBuilder
-    private var hero: some View {
+    private func hero(sideColumn: SideColumnInsets) -> some View {
         if viewModel.heroTitles.isEmpty {
             // Holds the hero's place until its titles land, so the page
             // below doesn't jump when they do.
@@ -202,6 +214,7 @@ struct ProviderBrowseView: View {
                                  }
                              },
                              screenType: viewModel.heroScreenType,
+                             sideColumn: sideColumn,
                              // `ambientGlow`'s base; the glow itself is
                              // spent before the hero's foot.
                              pageColor: Color(.systemBackground))
@@ -282,7 +295,7 @@ struct ProviderBrowseView: View {
     /// instead of the header jumping under the user's first letter.
     private var inSearchMode: Bool { searchFocused || viewModel.isSearching }
 
-    private func filterBar(topInset: CGFloat) -> some View {
+    private func filterBar(topInset: CGFloat, sideColumn: SideColumnInsets) -> some View {
         VStack(spacing: 0) {
             // Clears the status and navigation bars once the bar pins. Lies
             // over the hero's foot until then — see the hero's bottom padding.
@@ -290,7 +303,9 @@ struct ProviderBrowseView: View {
                 .frame(height: topInset)
                 .allowsHitTesting(false)
 
+            // Clear of a side column; the material behind, once pinned, isn't.
             filterControls
+                .sideColumnPadding(sideColumn)
         }
         .background(alignment: .bottom) {
             // Nothing while it sits in the page under the hero. Once it
@@ -629,7 +644,7 @@ struct ProviderBrowseView: View {
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.viewAligned)
-            .scrollClipDisabled()
+            .scrollClipDisabled(!hasSideColumn)
         }
     }
 

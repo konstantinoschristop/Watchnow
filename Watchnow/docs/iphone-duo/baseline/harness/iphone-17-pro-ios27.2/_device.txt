@@ -1,0 +1,9 @@
+device: iPhone 17 Pro (harness)
+udid: 7163F176-6F32-49F2-BB9A-0566DD06560E
+model: iPhone 17 Pro
+runtime: iOS 27.2
+app: 2.4 (1), commit b5f9ed6
+xcode: Xcode 27.2 Build version 27B52 
+captured: 2026-12-12T20:38:40Z
+phases: onboarding,tour
+erased: yes

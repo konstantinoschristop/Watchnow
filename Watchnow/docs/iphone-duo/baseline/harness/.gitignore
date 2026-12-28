@@ -1,0 +1,4 @@
+# Screenshots stay out of git: re-create them with harness-run.sh.
+png/
+# xcodebuild output (xcresult bundles, build logs) is regenerated each run.
+_build/

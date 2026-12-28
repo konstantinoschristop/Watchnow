@@ -32,6 +32,8 @@ struct SimilarsView: View {
 
     /// The card the user tapped. Local to this row: the details screen it
     /// pushes is just another `ContentDetailsView`.
+    /// Clipped to its column when the details page is in two, on iPhone Duo.
+    @Environment(\.clipsCarouselsToColumn) private var clipsToColumn
     @State private var selection: Selection?
     /// Ids of titles in the watchlist, so the bookmark badges and the
     /// context menu stay in step with saves made from this row.
@@ -79,7 +81,7 @@ struct SimilarsView: View {
             .padding(.vertical, 4)
         }
         .scrollTargetBehavior(.viewAligned)
-        .scrollClipDisabled()
+        .scrollClipDisabled(!clipsToColumn)
         .onAppear(perform: refreshSaved)
         .navigationDestination(item: $selection) { selected in
             let model = ContentDetailsModel(screenType: screenType, result: selected.result)

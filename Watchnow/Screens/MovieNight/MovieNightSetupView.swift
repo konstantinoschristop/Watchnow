@@ -18,6 +18,22 @@ import Kingfisher
 
 struct MovieNightSetupView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// The width the form has to sit in.
+    @State private var availableWidth: CGFloat = 0
+
+    /// On iPhone Duo's inner display the form keeps to a readable width and
+    /// the button to an iPhone's, both centred. Nil on iPhone: full width.
+    ///
+    /// The form's margins are whole points: centred on a half point, the
+    /// chips round a fraction narrower than their text and truncate it.
+    private var formWidth: CGFloat? {
+        guard horizontalSizeClass == .regular, availableWidth > 0 else { return nil }
+        let margin = ((availableWidth - min(560, availableWidth)) / 2).rounded(.down)
+        return availableWidth - margin * 2
+    }
+    private var buttonWidth: CGFloat? { horizontalSizeClass == .regular ? 440 : nil }
 
 
     @ObservedObject var vm: MovieNightViewModel
@@ -40,7 +56,10 @@ struct MovieNightSetupView: View {
             }
             .padding(20)
             .padding(.bottom, 24)
+            .frame(maxWidth: formWidth ?? .infinity)
+            .frame(maxWidth: .infinity)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .safeAreaInset(edge: .bottom) { ctaBar }
         .onAppear { appeared = true }
         .task {
@@ -195,6 +214,7 @@ struct MovieNightSetupView: View {
             .shadow(color: Color.accentColor.opacity(0.4), radius: 12, y: 6)
         }
         .buttonStyle(MNPressableStyle())
+        .frame(maxWidth: buttonWidth ?? .infinity)
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 8)

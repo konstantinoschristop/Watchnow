@@ -11,6 +11,7 @@ import AlertToast
 
 struct ContentDetailsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
 
     @StateObject var detailsViewModel: ContentDetailsViewModel
@@ -39,6 +40,10 @@ struct ContentDetailsView: View {
     /// The hero is (mostly) on screen, under the status bar and nav buttons.
     /// While it is, it shades them itself — see the bar modifiers on `body`.
     @State private var heroInView = true
+    /// iPhone Duo's side column is showing, so the toolbar goes down it —
+    /// as long as every item is a standard one. A custom view, like the
+    /// bell and share's shared `HStack`, holds a bar across the top instead.
+    @State private var hasSideColumn = false
     @Namespace private var namespace
 
     /// Something failed before there was anything to show.
@@ -83,13 +88,21 @@ struct ContentDetailsView: View {
                 } else if isAwaitingFirstContent {
                     DetailsSkeleton()
                 } else {
+                    let sideColumn = SideColumnInsets(proxy.safeAreaInsets)
                     ScrollView(.vertical, showsIndicators: false) {
-                        self.constructContent(topInset: proxy.safeAreaInsets.top)
+                        self.constructContent(topInset: proxy.safeAreaInsets.top,
+                                              sideColumn: sideColumn,
+                                              widths: WideContentWidths.resolve(proxy, sizeClass: horizontalSizeClass))
                         // Subtle inline banner — sits below all content sections,
                         // takes up no space until a creative loads.
                         InlineBannerSection()
                             .padding(.top, 4)
+                            .sideColumnPadding(sideColumn)
                     }
+                    // On iPhone Duo the page runs under the side column, so the
+                    // hero fills the screen edge to edge, as on the Movies tab;
+                    // every section below pads itself back out of it.
+                    .ignoresSafeArea(edges: sideColumn.edges)
                     // As on the Movies and Series tabs: the hero runs up under
                     // the status bar and nav buttons and shades them itself, so
                     // while it's there the bars' soft edge effect would only
@@ -100,6 +113,9 @@ struct ContentDetailsView: View {
                 }
             }
             .ignoresSafeArea(edges: .top)
+            .onChange(of: SideColumnInsets(proxy.safeAreaInsets).isPresent, initial: true) { _, present in
+                hasSideColumn = present
+            }
         }
         .background(Color(.background))
         .toolbarBackground(showsHeroUnderBars ? .hidden : .automatic, for: .navigationBar)
@@ -110,7 +126,27 @@ struct ContentDetailsView: View {
         .hideBackButtonOptionally()
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) { navBarLeadingView }
-            ToolbarItem(placement: .navigationBarTrailing) { navBarTrailingView }
+            if hasSideColumn {
+                ToolbarItem(placement: .primaryAction) { bellItem }
+                ToolbarItem(placement: .primaryAction) { shareItem }
+            } else {
+                ToolbarItem(placement: .navigationBarTrailing) { navBarTrailingView }
+            }
+        }
+        // The bell's state, kept on the page rather than on the toolbar
+        // item that shows it: on iPhone Duo that item is swapped for two as
+        // the toolbar moves into the side column.
+        .task {
+            await ReminderManager.reconcileWithSystem()
+            syncReminderState()
+        }
+        .onChange(of: detailsViewModel.reminderIdentifier) { _, _ in
+            syncReminderState()
+        }
+        // Saving or unsaving flips the bell between "remind me on release"
+        // and "mute this title" — or removes it entirely.
+        .onChange(of: detailsViewModel.isInWatchList) { _, _ in
+            syncReminderState()
         }
         .toast(isPresenting: $showAlert, alert: {
             detailsViewModel.isInWatchList == false ?
@@ -171,7 +207,14 @@ struct ContentDetailsView: View {
 
 extension ContentDetailsView {
 
-    fileprivate func constructContent(topInset: CGFloat) -> some View {
+    /// The page. On iPhone Duo's inner display it stays one column, as the
+    /// Apple TV app's does on iPad: the hero and the rows of cards take the
+    /// whole width, beside and under the side column where there is one,
+    /// while the buttons, cards and text keep to `widths`. On iPhone every
+    /// width modifier here is a no-op.
+    fileprivate func constructContent(topInset: CGFloat,
+                                      sideColumn: SideColumnInsets,
+                                      widths: WideContentWidths?) -> some View {
 
         let result = detailsViewModel.result
 
@@ -197,18 +240,26 @@ extension ContentDetailsView {
                             onFullTrailer: { videoPresented = true })
                 .onScrollVisibilityChange(threshold: 0.3) { heroInView = $0 }
 
-            primaryActionRow
-                .padding(.top, -DetailsHeroView.actionOverlap)
-            movieCoachSection()
-            // Everything below arrives with its own request — see
-            // `sectionArrival` — rather than being drawn empty and filled in.
-            watchProvidersSection()
-            detailsSection()
-            seasonsSection()
-            castSection()
-            reviewsSection()
-            moreLikeThisSection()
-            additionalInfoSection()
+            Group {
+                primaryActionRow
+                    .wideContentWidth(widths?.controls)
+                    .padding(.top, -DetailsHeroView.actionOverlap)
+                movieCoachSection()
+                    .wideContentWidth(widths?.readable)
+                // Everything below arrives with its own request — see
+                // `sectionArrival` — rather than being drawn empty and filled in.
+                watchProvidersSection()
+                    .wideContentWidth(widths?.readable)
+                detailsSection()
+                    .wideContentWidth(widths?.readable)
+                seasonsSection()
+                castSection()
+                reviewsSection()
+                moreLikeThisSection()
+                additionalInfoSection()
+                    .wideContentWidth(widths?.readable)
+            }
+            .sideColumnPadding(sideColumn)
         }
         .padding(.bottom, 24)
         // The artwork's colour, strongest under the hero and gone a screen
@@ -229,6 +280,7 @@ extension ContentDetailsView {
         // (`sectionArrival`).
         // A section's sheet over the page stops the hero's trailer preview.
         .onPreferenceChange(CoversDetailsPageKey.self) { sectionSheetUp = $0 }
+        .environment(\.clipsCarouselsToColumn, sideColumn.isPresent)
     }
 
     /// Requests are still out — sections without data yet hold their
@@ -516,42 +568,73 @@ extension ContentDetailsView {
 
         HStack(alignment: .center, spacing: 20) {
             bellButton
-
-            // Every share carries the App Store link, so whoever receives it
-            // is one tap from the app: the card image with the link in the
-            // message once the card is drawn, the link alone until then.
-            let title = detailsViewModel.result.getResultTitle()
-            let message = Text(ShareMessage.text(title: title))
-            if let shareImage {
-                let image = Image(uiImage: shareImage)
-                ShareLink(item: image,
-                          subject: Text(title),
-                          message: message,
-                          preview: SharePreview(title, image: image)) {
-                    getnavBarLabel(imageName: "square.and.arrow.up")
-                }
-                .buttonStyle(.plain)
-            } else {
-                ShareLink(item: ShareMessage.appStoreURL,
-                          subject: Text(title),
-                          message: message) {
-                    getnavBarLabel(imageName: "square.and.arrow.up")
-                }
-                .buttonStyle(.plain)
-            }
+            shareButton
         }
         .padding(.horizontal, 5)
-        .task {
-            await ReminderManager.reconcileWithSystem()
-            syncReminderState()
+    }
+
+    /// Every share carries the App Store link, so whoever receives it is
+    /// one tap from the app: the card image with the link in the message
+    /// once the card is drawn, the link alone until then.
+    @ViewBuilder
+    private var shareButton: some View {
+        let title = detailsViewModel.result.getResultTitle()
+        let message = Text(ShareMessage.text(title: title))
+        if let shareImage {
+            let image = Image(uiImage: shareImage)
+            ShareLink(item: image,
+                      subject: Text(title),
+                      message: message,
+                      preview: SharePreview(title, image: image)) {
+                getnavBarLabel(imageName: "square.and.arrow.up")
+            }
+            .buttonStyle(.plain)
+        } else {
+            ShareLink(item: ShareMessage.appStoreURL,
+                      subject: Text(title),
+                      message: message) {
+                getnavBarLabel(imageName: "square.and.arrow.up")
+            }
+            .buttonStyle(.plain)
         }
-        .onChange(of: detailsViewModel.reminderIdentifier) { _, _ in
-            syncReminderState()
+    }
+
+    /// The bell as a standard toolbar button, titled for the side column.
+    @ViewBuilder
+    private var bellItem: some View {
+        switch detailsViewModel.bellMode {
+        case .releaseReminder:
+            Button(isReminderOn ? "Cancel reminder" : "Remind me on release",
+                   systemImage: isReminderOn ? "bell.fill" : "bell",
+                   action: toggleReminder)
+
+        case .automaticAlerts:
+            Button(alertsOn ? "Mute alerts for this title" : "Turn alerts on for this title",
+                   systemImage: alertsOn ? "bell.fill" : "bell.slash",
+                   action: toggleAlerts)
+                .accessibilityHint(detailsViewModel.alertHint)
+
+        case nil:
+            EmptyView()
         }
-        // Saving or unsaving flips the bell between "remind me on release"
-        // and "mute this title" — or removes it entirely.
-        .onChange(of: detailsViewModel.isInWatchList) { _, _ in
-            syncReminderState()
+    }
+
+    /// Share as a standard toolbar button, with the system's own titled
+    /// label, for the side column.
+    @ViewBuilder
+    private var shareItem: some View {
+        let title = detailsViewModel.result.getResultTitle()
+        let message = Text(ShareMessage.text(title: title))
+        if let shareImage {
+            let image = Image(uiImage: shareImage)
+            ShareLink(item: image,
+                      subject: Text(title),
+                      message: message,
+                      preview: SharePreview(title, image: image))
+        } else {
+            ShareLink(item: ShareMessage.appStoreURL,
+                      subject: Text(title),
+                      message: message)
         }
     }
 

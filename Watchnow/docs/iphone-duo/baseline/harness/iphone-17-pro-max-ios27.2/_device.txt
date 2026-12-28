@@ -1,0 +1,9 @@
+device: iPhone 17 Pro Max (harness)
+udid: 86DA3025-2846-4F46-A75B-2AAC86A995AC
+model: iPhone 17 Pro Max
+runtime: iOS 27.2
+app: 2.4 (1), commit b5f9ed6
+xcode: Xcode 27.2 Build version 27B52 
+captured: 2026-12-12T20:54:43Z
+phases: onboarding,tour
+erased: yes

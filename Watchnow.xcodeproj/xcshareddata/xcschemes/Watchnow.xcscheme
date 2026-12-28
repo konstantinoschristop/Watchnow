@@ -41,6 +41,16 @@
                ReferencedContainer = "container:Watchnow.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5CF44AC4EC425996D122B06D"
+               BuildableName = "WatchnowUITests.xctest"
+               BlueprintName = "WatchnowUITests"
+               ReferencedContainer = "container:Watchnow.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

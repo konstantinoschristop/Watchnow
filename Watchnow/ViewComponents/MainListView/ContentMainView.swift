@@ -137,6 +137,11 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
     // MARK: - Body
 
     var body: some View {
+        // Measured out here, where the safe area still applies, as on the
+        // details screen: on iPhone Duo the bars sit in a column down the
+        // side, and the hero runs under it while the rows keep clear of it.
+        GeometryReader { screen in
+        let sideColumn = SideColumnInsets(screen.safeAreaInsets)
         Group {
             if viewModel.apiError && !viewModel.finishedLoadingContent {
                 ContentUnavailableView {
@@ -172,7 +177,8 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
                         MenuFeaturedView(results: results,
                                          overlayContent: { result in overlayContent(for: result) },
                                          screenType: isMovieTab ? .movie : .tv,
-                                         containerHeight: container.size.height)
+                                         containerHeight: container.size.height,
+                                         sideColumn: sideColumn)
                             .onScrollVisibilityChange(threshold: 0.3) { heroInView = $0 }
                             .feedRow()
                     }
@@ -181,6 +187,7 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
                         // Same reason: a horizontal ScrollView has no intrinsic
                         // height to give the row.
                         .fixedSize(horizontal: false, vertical: true)
+                        .sideColumnPadding(sideColumn)
                         .feedRow()
 
                     // Movie Night entry point — Movies tab only (the feature
@@ -188,11 +195,13 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
                     // the genre chips, so it's the first thing after the hero.
                     if isMovieTab {
                         MovieNightBanner { movieNightPresented = true }
+                            .sideColumnPadding(sideColumn)
                             .feedRow()
                     }
 
                     ForEach(sections, id: \.self) { section in
                         sectionView(for: section)
+                            .sideColumnPadding(sideColumn)
                             .feedRow()
                             .padding(.top, 6)
                     }
@@ -201,8 +210,13 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
                     // takes up no space until a creative loads.
                     InlineBannerSection()
                         .padding(.top, 4)
+                        .sideColumnPadding(sideColumn)
                         .feedRow()
                 }
+                // On iPhone Duo the list runs under the side column so the
+                // hero can fill the screen edge to edge; every other row pads
+                // itself back out of it. No column, no change.
+                .ignoresSafeArea(edges: sideColumn.edges)
                 // Cards are `Button`s, not `NavigationLink`s: a link inside a
                 // `List` row draws a system disclosure chevron beside every
                 // card. The push happens here instead.
@@ -243,6 +257,7 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: AppMotion.emphasis), value: viewModel.finishedLoadingContent)
         .ignoresSafeArea(edges: .top)
+        }
         .onLoad { Task { await viewModel.loadContent(resetFirst: true) } }
         // The user's services lead the streaming chip bar. Settings, where
         // they change them, is a sheet over this view, and iCloud can change
@@ -253,6 +268,19 @@ struct ContentMainView<VM: BaseContentViewModel>: View {
         .onReceive(NotificationCenter.default.publisher(for: CloudSync.didMergeRemoteChanges)) { _ in
             viewModel.subscriptionsChanged()
         }
+        #if DEBUG
+        // Opens the first streaming service's page once the feed has its
+        // services, when launched with `-ProviderBrowseDemo` (e.g. `simctl
+        // launch … --args -ProviderBrowseDemo`), as `-MovieNightDemo` opens
+        // Movie Night: a way onto that page for a device or pose UI tests
+        // can't drive. Inert without the argument.
+        .onChange(of: viewModel.providers?.first?.provider_id) { _, firstID in
+            guard CommandLine.arguments.contains("-ProviderBrowseDemo"), isMovieTab,
+                  firstID != nil, browsedProvider == nil,
+                  let first = viewModel.providers?.first else { return }
+            browsedProvider = ProviderSelection(provider: first, screenType: .movie)
+        }
+        #endif
         .toolbarTitleDisplayMode(.inlineLarge)
         .fullScreenCover(isPresented: $movieNightPresented) {
             MovieNightView()

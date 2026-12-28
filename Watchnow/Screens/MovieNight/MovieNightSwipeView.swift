@@ -34,6 +34,17 @@ struct MovieNightSwipeView: View {
     /// Guards against a second swipe firing while a card is flying off.
     @State private var isAnimating = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// The height the deck has to fill.
+    @State private var deckHeight: CGFloat = 0
+
+    /// On iPhone Duo's inner display, held in landscape, the deck would
+    /// otherwise fill a space far wider than tall and crop the poster to a
+    /// strip: there it keeps a poster's 2:3. Nil on iPhone: full width.
+    private var cardWidth: CGFloat? {
+        guard horizontalSizeClass == .regular, deckHeight > 0 else { return nil }
+        return deckHeight * 2 / 3
+    }
 
     private let swipeThreshold: CGFloat = 110
     /// Top card + this many peeks behind it.
@@ -68,6 +79,7 @@ struct MovieNightSwipeView: View {
     private var progressBar: some View {
         ProgressView(value: vm.progress)
             .tint(.accentColor)
+            .frame(maxWidth: cardWidth ?? .infinity)
             .padding(.horizontal, 28)
     }
 
@@ -101,9 +113,11 @@ struct MovieNightSwipeView: View {
                     .allowsHitTesting(false)
             }
         }
+        .frame(maxWidth: cardWidth ?? .infinity)
         // Pin the deck area to all available space so it can't collapse and
         // reflow the layout between cards.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deckHeight = $0 }
         .padding(.horizontal, 24)
     }
 

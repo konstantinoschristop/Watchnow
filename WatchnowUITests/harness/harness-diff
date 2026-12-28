@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""harness-diff — compare two regression-harness captures, screen by screen.
+
+    harness-diff [options] <baseline-dir> <candidate-dir>
+
+Each directory is either one device's capture (it holds <screen>.txt
+fingerprints) or a run directory with one sub-directory per device (as
+harness-run.sh writes them); devices are matched by sub-directory name.
+
+Every screen gets one verdict:
+
+  MATCH    Same elements, same frames. On "-scrolled" screens frames may
+           differ by up to --scroll-tolerance points vertically: a
+           synthesized drag can land a point or two differently, and
+           elements whose frames graze the window edge may come and go with
+           it. On screens listed in _volatile.txt (content random by design:
+           the Movie Night deck is shuffled) only elements present on both
+           sides are compared.
+  LAYOUT   Same elements, different frames or nesting; or the bars
+           (navigation bar, tab bar, toolbar) moved. This is what the
+           harness exists to catch.
+  DRIFT    The content changed: titles, counts, rows (live TMDB data — the
+           feeds move daily). Layout can't be judged from such a screen;
+           re-capture baseline and candidate back to back. Bars are still
+           checked (a moved bar makes it LAYOUT).
+  MISSING  Captured on only one side (a flow failed or a screen was added).
+
+Exit status: 0 all MATCH; 1 any LAYOUT or MISSING; 2 no LAYOUT/MISSING but
+some DRIFT; 64 usage error.
+
+Options:
+  --scroll-tolerance PT  vertical slack on "-scrolled" screens (default 3)
+  --only SUBSTRING       only screens whose name contains SUBSTRING
+  -v, --verbose          print the differing lines for every non-MATCH
+  --pixels               also compare screenshots (png/<screen>.png),
+                         ignoring both sides' animation masks; writes
+                         <candidate>/<device>/_diff/<screen>.png and prints
+                         the changed fraction. Informational only: live
+                         artwork differs whenever the data does.
+"""
+
+import argparse
+import collections
+import difflib
+import hashlib
+import os
+import re
+import subprocess
+import sys
+
+BARS = {"NavigationBar", "TabBar", "Toolbar"}
+FRAME_RE = re.compile(r"^\(([-0-9.]+),([-0-9.]+),([-0-9.]+),([-0-9.]+)\)$")
+
+
+class Line:
+    __slots__ = ("depth", "type", "key", "frame", "moving", "animating", "in_bar", "text")
+
+    def __init__(self, text):
+        self.text = text
+        stripped = text.lstrip(" ")
+        self.depth = (len(text) - len(stripped)) // 2
+        self.type = stripped.split(" ", 1)[0]
+        self.animating = stripped.endswith(" <animating>")
+        self.moving = False
+        self.frame = None
+        self.in_bar = False
+        if self.animating:
+            self.key = stripped
+            return
+        # Children that never stopped changing were masked as a whole.
+        suffix = ""
+        if stripped.endswith(" <children animating>"):
+            suffix = " <children animating>"
+            stripped = stripped[:-len(suffix)]
+        idx = stripped.rfind(" frame=")
+        if idx < 0:
+            self.key = stripped + suffix
+            return
+        self.key = stripped[:idx] + suffix
+        frame = stripped[idx + len(" frame="):]
+        if frame == "<moving>":
+            self.moving = True
+        else:
+            m = FRAME_RE.match(frame)
+            if m:
+                self.frame = tuple(float(v) for v in m.groups())
+
+    @property
+    def label(self):
+        m = re.search(r' label="((?:[^"\\]|\\.)*)"', self.key)
+        return m.group(1) if m else ""
+
+
+EMPTY_CONTAINERS = {"Other", "Window", "Group"}
+
+
+def prune_empty(lines):
+    """Drops subtrees made only of unlabelled containers (Other/Window/Group
+    with no id, label or value). They carry nothing a user can see or reach,
+    and come and go with incidental state: a keyboard window left over from
+    an earlier screen, the scroll-edge layer that exists only while a list
+    is off its top."""
+    keep = [True] * len(lines)
+    # Walk backwards: a node is empty if it's a bare container and every
+    # child (the following deeper lines up to the next sibling) is empty.
+    empty = [False] * len(lines)
+    for i in range(len(lines) - 1, -1, -1):
+        line = lines[i]
+        bare = line.type in EMPTY_CONTAINERS and line.key == line.type and not line.animating
+        if not bare:
+            continue
+        j = i + 1
+        all_empty = True
+        while j < len(lines) and lines[j].depth > line.depth:
+            if lines[j].depth == line.depth + 1 and not empty[j]:
+                all_empty = False
+                break
+            j += 1
+        empty[i] = all_empty
+    for i, line in enumerate(lines):
+        if empty[i]:
+            keep[i] = False
+    # The application and its first window always stay.
+    if lines:
+        keep[0] = True
+    return [l for l, k in zip(lines, keep) if k]
+
+
+def parse(path):
+    with open(path, encoding="utf-8") as f:
+        lines = prune_empty([Line(t) for t in f.read().splitlines() if t.strip()])
+    # Mark everything inside a bar.
+    stack = []
+    for line in lines:
+        while stack and stack[-1][0] >= line.depth:
+            stack.pop()
+        line.in_bar = line.type in BARS or any(t in BARS for _, t in stack)
+        stack.append((line.depth, line.type))
+    return lines
+
+
+def window_height(lines):
+    for line in lines[:4]:
+        if line.type == "Window" and line.frame:
+            return line.frame[1] + line.frame[3]
+    for line in lines[:2]:
+        if line.frame:
+            return line.frame[1] + line.frame[3]
+    return None
+
+
+def fmt_frame(frame):
+    return "<moving>" if frame is None else "(%g,%g,%g,%g)" % frame
+
+
+def frame_delta(a, b):
+    """Largest coordinate difference split into (dx/dw/dh, dy)."""
+    if a.moving or b.moving or a.animating or b.animating:
+        return (0.0, 0.0) if (a.moving == b.moving and a.animating == b.animating) else (float("inf"), 0.0)
+    if a.frame is None or b.frame is None:
+        return (0.0, 0.0) if a.frame == b.frame else (float("inf"), 0.0)
+    ax, ay, aw, ah = a.frame
+    bx, by, bw, bh = b.frame
+    return (max(abs(ax - bx), abs(aw - bw), abs(ah - bh)), abs(ay - by))
+
+
+def near_edge(line, height, tol):
+    if line.frame is None or height is None:
+        return False
+    _, y, _, h = line.frame
+    top, bottom = y, y + h
+    return (abs(top) <= tol or abs(bottom) <= tol or abs(top - height) <= tol or abs(bottom - height) <= tol
+            or (top < 0 < bottom) or (top < height < bottom))
+
+
+class Verdict:
+    def __init__(self, kind, summary="", details=None):
+        self.kind = kind
+        self.summary = summary
+        self.details = details or []
+
+
+def compare_screen(name, base_path, cand_path, scroll_tol, volatile):
+    with open(base_path, encoding="utf-8") as f:
+        base_text = f.read()
+    with open(cand_path, encoding="utf-8") as f:
+        cand_text = f.read()
+    if base_text == cand_text:
+        return Verdict("MATCH")
+    a, b = parse(base_path), parse(cand_path)
+    scrolled = "-scrolled" in name
+    tol_y = scroll_tol if scrolled else 0.0
+    eps = 0.05  # frames are printed to 0.1 pt
+    height = window_height(a)
+
+    keys_a = [(l.depth, l.key) for l in a]
+    keys_b = [(l.depth, l.key) for l in b]
+
+    def moved_pairs(pairs, limit_y):
+        moved, max_dy = [], 0.0
+        for la, lb in pairs:
+            dxwh, dy = frame_delta(la, lb)
+            if dxwh > eps or dy > limit_y + eps:
+                moved.append((la, lb))
+            elif dy > max_dy:
+                max_dy = dy
+        return moved, max_dy
+
+    def describe(moved, limit=8):
+        out = []
+        for la, lb in moved[:limit]:
+            out.append("    %s %s -> %s" % (la.key[:110], fmt_frame(la.frame), fmt_frame(lb.frame)))
+        if len(moved) > limit:
+            out.append("    … and %d more" % (len(moved) - limit))
+        return out
+
+    # 1. Same elements in the same tree: only frames can differ.
+    if keys_a == keys_b:
+        moved, max_dy = moved_pairs(list(zip(a, b)), tol_y)
+        if not moved:
+            return Verdict("MATCH", "scroll jitter %.1fpt" % max_dy if max_dy > eps else "")
+        bars = [p for p in moved if p[0].in_bar]
+        return Verdict("LAYOUT", "%d element(s) moved%s, e.g. %s" % (
+            len(moved), " (incl. %d in bars)" % len(bars) if bars else "", moved[0][0].key[:70]),
+            describe(moved))
+
+    # Align the two trees; equal runs are the same elements.
+    matcher = difflib.SequenceMatcher(a=keys_a, b=keys_b, autojunk=False)
+    pairs, only_a, only_b = [], [], []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            pairs.extend(zip(a[i1:i2], b[j1:j2]))
+        else:
+            only_a.extend(a[i1:i2])
+            only_b.extend(b[j1:j2])
+
+    # 2. On scrolled screens, rows grazing the window edge come and go
+    #    with a point of drag.
+    edge_churn = 0
+    if scrolled:
+        kept_a = [l for l in only_a if not near_edge(l, height, scroll_tol)]
+        kept_b = [l for l in only_b if not near_edge(l, height, scroll_tol)]
+        edge_churn = len(only_a) - len(kept_a) + len(only_b) - len(kept_b)
+        only_a, only_b = kept_a, kept_b
+
+    moved, max_dy = moved_pairs(pairs, tol_y)
+    bars_moved = [p for p in moved if p[0].in_bar]
+    bars_changed = [l for l in only_a + only_b if l.in_bar]
+    content_a = collections.Counter(l.key for l in only_a)
+    content_b = collections.Counter(l.key for l in only_b)
+
+    if not only_a and not only_b:
+        # Same content once the edge churn is set aside.
+        if not moved:
+            note = "scroll jitter %.1fpt" % max_dy if max_dy > eps else ""
+            if edge_churn:
+                note = (note + "; " if note else "") + "%d edge row(s) came/went" % edge_churn
+            return Verdict("MATCH", note)
+        return Verdict("LAYOUT", "%d element(s) moved, e.g. %s" % (len(moved), moved[0][0].key[:70]),
+                       describe(moved))
+
+    if content_a == content_b:
+        # Same elements, nested or ordered differently.
+        return Verdict("LAYOUT", "same elements, different structure (%d line(s) re-ordered/re-nested)"
+                       % len(only_a), ["    - " + l.text.strip()[:120] for l in only_a[:6]]
+                       + ["    + " + l.text.strip()[:120] for l in only_b[:6]])
+
+    details = ["    - " + l.text.strip()[:120] for l in only_a[:6]] + \
+              ["    + " + l.text.strip()[:120] for l in only_b[:6]]
+    if len(only_a) > 6 or len(only_b) > 6:
+        details.append("    … %d/%d lines differ in all" % (len(only_a), len(only_b)))
+
+    if name in volatile:
+        return compare_shuffled(a, b)
+
+    if bars_moved or bars_changed:
+        return Verdict("LAYOUT", "bars changed alongside content drift (%d moved, %d added/removed)"
+                       % (len(bars_moved), len(bars_changed)),
+                       describe(bars_moved) + ["    ± " + l.text.strip()[:120] for l in bars_changed[:6]])
+    summary = "content changed (-%d +%d lines)" % (len(only_a), len(only_b))
+    if moved:
+        summary += "; %d unchanged element(s) moved (likely knock-on)" % len(moved)
+    return Verdict("DRIFT", summary, details + (describe(moved, 4) if moved else []))
+
+
+def compare_shuffled(a, b):
+    """A screen whose content is random by design (the Movie Night deck):
+    labels are ignored and the trees are aligned by shape (depth and type).
+    Every non-text element must keep its frame — the card, the buttons, the
+    row of posters — while text, whose size follows the title it shows,
+    may differ. A text-only line on one side (a badge that comes with some
+    titles) is ignored; a non-text element on one side only is a change.
+    Symbol images (an id like "bookmark.fill") count as text here: they are
+    badges that come and go with the title ("On your list")."""
+    eps = 0.05
+
+    def textual(line):
+        return line.type == "StaticText" or (line.type == "Image" and ' id="' in line.key)
+
+    shape_a = [(l.depth, l.type) for l in a]
+    shape_b = [(l.depth, l.type) for l in b]
+    matcher = difflib.SequenceMatcher(a=shape_a, b=shape_b, autojunk=False)
+    moved, extra, compared = [], [], 0
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for la, lb in zip(a[i1:i2], b[j1:j2]):
+                if textual(la) or textual(lb):
+                    continue
+                compared += 1
+                dxwh, dy = frame_delta(la, lb)
+                if dxwh > eps or dy > eps:
+                    moved.append((la, lb))
+        else:
+            extra.extend(l for l in a[i1:i2] + b[j1:j2] if not textual(l))
+    if moved or extra:
+        details = ["    %s %s -> %s" % (la.key[:100], fmt_frame(la.frame), fmt_frame(lb.frame)) for la, lb in moved[:8]]
+        details += ["    ± " + l.text.strip()[:120] for l in extra[:6]]
+        return Verdict("LAYOUT", "shuffled screen: %d element(s) moved, %d non-text element(s) on one side only"
+                       % (len(moved), len(extra)), details)
+    return Verdict("MATCH", "shuffled content ignored; %d non-text elements in place" % compared)
+
+
+def screens_in(directory):
+    return {f[:-4] for f in os.listdir(directory)
+            if f.endswith(".txt") and not f.startswith("_")}
+
+
+def read_volatile(*dirs):
+    names = set()
+    for d in dirs:
+        path = os.path.join(d, "_volatile.txt")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                names.update(l.strip() for l in f if l.strip())
+    return names
+
+
+def png_path(directory, name, suffix=".png"):
+    for candidate in (os.path.join(directory, "png", name + suffix), os.path.join(directory, name + suffix)):
+        if os.path.exists(candidate):
+            return candidate
+    return None
+
+
+def image_tool():
+    here = os.path.dirname(os.path.realpath(__file__))
+    source = os.path.join(here, "HarnessImage.swift")
+    with open(source, "rb") as f:
+        digest = hashlib.sha1(f.read()).hexdigest()[:12]
+    cache = os.environ.get("HARNESS_TOOLS") or os.path.join(os.path.expanduser("~"), "Library", "Caches",
+                                                             "watchnow-harness")
+    os.makedirs(cache, exist_ok=True)
+    binary = os.path.join(cache, "harness-image-" + digest)
+    if not os.path.exists(binary):
+        env = dict(os.environ)
+        if "DEVELOPER_DIR" not in env and os.path.isdir("/Applications/Xcode.app/Contents/Developer"):
+            env["DEVELOPER_DIR"] = "/Applications/Xcode.app/Contents/Developer"
+        subprocess.run(["xcrun", "swiftc", "-O", "-o", binary, source], check=True, env=env)
+    return binary
+
+
+def compare_device(label, base_dir, cand_dir, args, tool):
+    volatile = read_volatile(base_dir, cand_dir)
+    base, cand = screens_in(base_dir), screens_in(cand_dir)
+    names = sorted(base | cand)
+    if args.only:
+        names = [n for n in names if args.only in n]
+    counts = collections.Counter()
+    print("device %s" % label)
+    for name in names:
+        if name not in cand:
+            verdict = Verdict("MISSING", "baseline only")
+        elif name not in base:
+            verdict = Verdict("MISSING", "candidate only")
+        else:
+            verdict = compare_screen(name, os.path.join(base_dir, name + ".txt"),
+                                     os.path.join(cand_dir, name + ".txt"), args.scroll_tolerance, volatile)
+        counts[verdict.kind] += 1
+        line = "  %-8s %-46s %s" % (verdict.kind, name, verdict.summary)
+        if tool and name in base and name in cand:
+            pa, pb = png_path(base_dir, name), png_path(cand_dir, name)
+            if pa and pb:
+                masks = [m for m in (png_path(base_dir, name, ".anim.png"), png_path(cand_dir, name, ".anim.png")) if m]
+                out_dir = os.path.join(cand_dir, "_diff")
+                os.makedirs(out_dir, exist_ok=True)
+                cmd = [tool, "diff", pa, pb, "-o", os.path.join(out_dir, name + ".png")]
+                for m in masks:
+                    cmd += ["--mask", m]
+                result = subprocess.run(cmd, capture_output=True, text=True)
+                line += "  [pixels %s]" % result.stdout.strip()
+        print(line.rstrip())
+        if verdict.details and (args.verbose or verdict.kind == "LAYOUT"):
+            print("\n".join(verdict.details))
+    return counts
+
+
+def is_device_dir(path):
+    return os.path.isdir(path) and bool(screens_in(path))
+
+
+def main():
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("baseline")
+    parser.add_argument("candidate")
+    parser.add_argument("--scroll-tolerance", type=float, default=3.0)
+    parser.add_argument("--only")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("--pixels", action="store_true")
+    parser.add_argument("-h", "--help", action="store_true")
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        return 0
+    try:
+        args = parser.parse_args()
+    except SystemExit:
+        print(__doc__, file=sys.stderr)
+        return 64
+    for d in (args.baseline, args.candidate):
+        if not os.path.isdir(d):
+            print("harness-diff: not a directory: %s" % d, file=sys.stderr)
+            return 64
+    tool = image_tool() if args.pixels else None
+
+    total = collections.Counter()
+    print("harness-diff  baseline=%s  candidate=%s" % (args.baseline, args.candidate))
+    if is_device_dir(args.baseline) and is_device_dir(args.candidate):
+        total += compare_device(os.path.basename(os.path.normpath(args.candidate)),
+                                args.baseline, args.candidate, args, tool)
+    else:
+        devices_a = {d for d in os.listdir(args.baseline) if is_device_dir(os.path.join(args.baseline, d))}
+        devices_b = {d for d in os.listdir(args.candidate) if is_device_dir(os.path.join(args.candidate, d))}
+        if not devices_a or not devices_b:
+            print("harness-diff: no captures found (expected <screen>.txt files or device sub-directories)",
+                  file=sys.stderr)
+            return 64
+        for device in sorted(devices_a | devices_b):
+            if device not in devices_b or device not in devices_a:
+                side = "baseline" if device in devices_a else "candidate"
+                print("device %s\n  MISSING  (whole device, %s only)" % (device, side))
+                total["MISSING"] += 1
+                continue
+            total += compare_device(device, os.path.join(args.baseline, device),
+                                    os.path.join(args.candidate, device), args, tool)
+
+    screens = sum(total.values())
+    print("summary: %d screen(s): %d match, %d layout, %d drift, %d missing"
+          % (screens, total["MATCH"], total["LAYOUT"], total["DRIFT"], total["MISSING"]))
+    if total["LAYOUT"] or total["MISSING"]:
+        print("result: DIFFERENT (layout changed or screens missing)")
+        return 1
+    if total["DRIFT"]:
+        print("result: INCONCLUSIVE for %d screen(s) whose content drifted; no layout change elsewhere"
+              % total["DRIFT"])
+        return 2
+    print("result: SAME")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

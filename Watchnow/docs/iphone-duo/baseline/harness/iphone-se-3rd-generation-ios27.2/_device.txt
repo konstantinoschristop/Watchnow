@@ -1,0 +1,9 @@
+device: iPhone SE (harness)
+udid: 184DC88A-23E5-4CFD-90BB-B923FC569476
+model: iPhone SE (3rd generation)
+runtime: iOS 27.2
+app: 2.4 (1), commit b5f9ed6
+xcode: Xcode 27.2 Build version 27B52 
+captured: 2026-12-12T20:23:26Z
+phases: onboarding,tour
+erased: yes

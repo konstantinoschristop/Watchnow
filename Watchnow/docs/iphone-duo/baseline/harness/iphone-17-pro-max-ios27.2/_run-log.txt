@@ -1,0 +1,75 @@
+[   9.2s] launched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[   9.2s] ── flow onboarding
+[  18.8s] captured 01-onboarding-1-welcome (39 elements, 8.5s)
+[  30.4s] captured 01-onboarding-2-services (95 elements, 8.3s)
+[  41.8s] captured 01-onboarding-3-loved (106 elements, 8.3s)
+[  53.2s] captured 01-onboarding-4-save (106 elements, 8.3s)
+[  64.5s] captured 01-onboarding-5-finish (30 elements, 8.2s)
+[  75.2s] captured 01-onboarding-6-notification-explainer (31 elements, 7.6s)
+[  86.1s] captured 01-onboarding-7-watchlist-empty (63 elements, 7.8s)
+[  86.3s] flow onboarding: OK
+[  86.4s] onboarding phase finished
+[   7.4s] launched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[   7.5s] ── flow launch
+[   9.9s] flow launch: OK
+[  10.1s] ── flow movies
+[  19.9s] hero paused on slide 1 of 5
+[  29.1s] captured 02-movies-1-top (339 elements, 8.8s)
+[  42.6s] captured 02-movies-2-scrolled (550 elements, 8.9s)
+[  42.8s] flow movies: OK
+[  43.0s] ── flow provider-browse
+[  58.7s] opening 'Explore all of Netflix, 4,912 titles'
+[  65.0s] hero paused on slide 1 of 6
+[  73.6s] captured 03-provider-1-top (213 elements, 8.3s)
+[  86.2s] captured 03-provider-2-scrolled (249 elements, 8.3s)
+[  90.1s] flow provider-browse: OK
+[  90.2s] ── flow movie-night
+[ 106.3s] captured 04-movienight-1-setup (122 elements, 8.0s)
+[ 116.5s] captured 04-movienight-2-swipe (57 elements, 8.5s)
+[ 139.2s] captured 04-movienight-3-handoff (26 elements, 6.2s)
+[ 167.3s] captured 04-movienight-4-match (69 elements, 8.5s)
+[ 169.6s] flow movie-night: OK
+[ 169.8s] ── flow series
+[ 178.0s] hero paused on slide 1 of 5
+[ 187.6s] captured 05-series-1-top (531 elements, 8.8s)
+[ 202.0s] captured 05-series-2-scrolled (531 elements, 9.5s)
+[ 202.4s] flow series: OK
+[ 202.6s] ── flow search
+[ 223.9s] 06-search-1-start: 42 element(s) never stop changing; masked in the fingerprint
+[ 227.9s] captured 06-search-1-start (198 elements, 20.2s)
+[ 244.0s] captured 06-search-2-results (233 elements, 7.9s)
+[ 245.9s] flow search: OK
+[ 246.2s] ── flow watchlist
+[ 251.1s] watchlist layout already Grid
+[ 267.9s] captured 07-watchlist-1-grid (289 elements, 8.7s)
+[ 278.8s] captured 07-watchlist-2-view-options (47 elements, 5.8s)
+[ 290.5s] captured 07-watchlist-3-folder-menu (42 elements, 5.5s)
+[ 310.2s] captured 07-watchlist-4-folder-family (113 elements, 8.1s)
+[ 338.0s] captured 07-watchlist-5-provider-netflix (150 elements, 8.6s)
+[ 368.4s] captured 07-watchlist-6-browse (282 elements, 8.5s)
+[ 382.4s] captured 07-watchlist-7-browse-scrolled (283 elements, 8.8s)
+[ 396.9s] flow watchlist: OK
+[ 397.1s] ── flow details
+[ 403.8s] watchlist layout already Grid
+[ 418.6s] opening watchlist item 'The Shawshank Redemption, Movie, 1994, rated 8.7, streaming '
+[ 431.3s] captured 08-details-movie-top (269 elements, 8.6s)
+[ 444.4s] captured 08-details-movie-scrolled (270 elements, 8.4s)
+[ 457.5s] captured 08-details-movie-cast-sheet (127 elements, 8.3s)
+[ 464.0s] sheet closed: pull from 10% down
+[ 473.0s] opening watchlist item 'The Lord of the Rings: The Rings of Power, Series, 2022, rat'
+[ 485.9s] captured 08-details-series-top (313 elements, 8.6s)
+[ 498.9s] captured 08-details-series-scrolled (314 elements, 8.4s)
+[ 515.2s] captured 08-details-series-seasons-sheet (99 elements, 8.1s)
+[ 520.1s] sheet closed: pull from 10% down
+[ 524.5s] flow details: OK
+[ 524.6s] ── flow settings
+[ 541.0s] captured 09-settings-1-top (163 elements, 8.0s)
+[ 553.6s] captured 09-settings-2-scrolled (176 elements, 8.0s)
+[ 555.6s] flow settings: OK
+[ 555.8s] ── flow whats-new
+[ 564.3s] relaunched -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[ 577.4s] bench: Filed 4 of 4 through the real store.
+[ 595.6s] captured 10-whatsnew-1-briefing (64 elements, 9.5s)
+[ 605.5s] relaunched -screenshotMode YES -debugTrailerRequireGesture YES -AppleLanguages (en) -AppleLocale en_US
+[ 606.6s] flow whats-new: OK
+[ 607.0s] tour finished
